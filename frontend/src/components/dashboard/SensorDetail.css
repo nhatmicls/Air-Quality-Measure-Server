@@ -1,0 +1,172 @@
+.sensor-detail-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(10, 14, 20, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-6);
+  overflow-y: auto;
+}
+
+.sensor-detail {
+  background-color: var(--bg-primary);
+  border: 2px solid var(--border-primary);
+  max-width: 1200px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  padding: var(--spacing-8);
+}
+
+/* Header */
+.sensor-detail__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: var(--spacing-4);
+  border-bottom: 2px solid var(--border-primary);
+}
+
+.sensor-detail__header h2 {
+  font-size: var(--text-3xl);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-2);
+}
+
+.sensor-detail__subtitle {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-data);
+}
+
+/* Current Readings */
+.sensor-detail__current h3 {
+  font-size: var(--text-xl);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-4);
+}
+
+.sensor-detail__current-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--spacing-8);
+  align-items: center;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  padding: var(--spacing-6);
+}
+
+.sensor-detail__aqi-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-4);
+}
+
+.sensor-detail__metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--spacing-6);
+}
+
+/* Time Selector */
+.sensor-detail__time-selector {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-4) 0;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.sensor-detail__time-selector h3 {
+  font-size: var(--text-xl);
+  color: var(--text-primary);
+}
+
+.time-range-buttons {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+/* Charts */
+.sensor-detail__charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: var(--spacing-6);
+}
+
+/* Sensor Info */
+.sensor-detail__info h3 {
+  font-size: var(--text-xl);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-4);
+}
+
+.sensor-detail__info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-4);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  padding: var(--spacing-6);
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.info-label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .sensor-detail__current-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sensor-detail__charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .sensor-detail-overlay {
+    padding: 0;
+  }
+
+  .sensor-detail {
+    max-height: 100vh;
+    padding: var(--spacing-4);
+  }
+
+  .sensor-detail__time-selector {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+  }
+
+  .sensor-detail__info-grid {
+    grid-template-columns: 1fr;
+  }
+}

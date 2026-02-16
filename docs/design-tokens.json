@@ -1,0 +1,130 @@
+{
+  "colors": {
+    "aqi": {
+      "good": "#00E400",
+      "moderate": "#FFFF00",
+      "unhealthySensitive": "#FF7E00",
+      "unhealthy": "#FF0000",
+      "veryUnhealthy": "#8F3F97",
+      "hazardous": "#7E0023"
+    },
+    "lightMode": {
+      "background": {
+        "page": "#F5F5F5",
+        "card": "#FFFFFF"
+      },
+      "text": {
+        "primary": "#1E1E1E",
+        "secondary": "#616161"
+      },
+      "border": {
+        "subtle": "#E0E0E0",
+        "emphasis": "#BDBDBD"
+      },
+      "hover": "#F0F0F0"
+    },
+    "darkMode": {
+      "background": {
+        "page": "#0A0A0A",
+        "card": "#121212"
+      },
+      "text": {
+        "primary": "#E8E8E8",
+        "secondary": "#A0A0A0"
+      },
+      "border": {
+        "subtle": "#2C2C2C",
+        "emphasis": "#454545"
+      },
+      "hover": "#1E1E1E"
+    },
+    "semantic": {
+      "primary": "#1E88E5",
+      "success": "#2E7D32",
+      "warning": "#F57F17",
+      "error": "#C62828"
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "primary": "Roboto, sans-serif",
+      "secondary": "Open Sans, sans-serif"
+    },
+    "sizes": {
+      "pageTitle": 32,
+      "sectionHeader": 24,
+      "metricLabel": 14,
+      "metricValue": 28,
+      "bodyText": 14,
+      "helperText": 12,
+      "badge": 12
+    },
+    "weights": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "lineHeights": {
+      "tight": 1.0,
+      "normal": 1.2,
+      "relaxed": 1.4,
+      "loose": 1.5,
+      "body": 1.5
+    }
+  },
+  "spacing": {
+    "xs": 8,
+    "sm": 16,
+    "md": 24,
+    "lg": 32,
+    "xl": 40,
+    "xxl": 48,
+    "unit": "px"
+  },
+  "components": {
+    "card": {
+      "padding": 24,
+      "borderWidth": 1,
+      "borderRadius": 0,
+      "minHeight": 200,
+      "shadow": {
+        "light": "0px 1px 3px rgba(0, 0, 0, 0.12)",
+        "dark": "0px 1px 3px rgba(0, 0, 0, 0.5)"
+      }
+    },
+    "button": {
+      "paddingY": 12,
+      "paddingX": 24,
+      "borderWidth": 1,
+      "borderRadius": 0,
+      "fontSize": 14,
+      "fontWeight": 600
+    },
+    "badge": {
+      "paddingY": 6,
+      "paddingX": 12,
+      "borderRadius": 2,
+      "fontSize": 11,
+      "fontWeight": 600
+    }
+  },
+  "grid": {
+    "unit": 8,
+    "columns": 12,
+    "pageMargins": {
+      "mobile": 16,
+      "tablet": 24,
+      "desktop": 32
+    },
+    "cardGap": 16,
+    "minCardWidth": 200
+  },
+  "breakpoints": {
+    "mobile": 480,
+    "tablet": 768,
+    "desktop": 1024,
+    "wide": 1440
+  }
+}

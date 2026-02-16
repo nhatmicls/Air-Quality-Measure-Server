@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Device Management - AirMonitor AQI System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <style>
+    /* === DESIGN SYSTEM TOKENS === */
+    :root {
+      /* AQI Colors */
+      --aqi-good: #00E400;
+      --aqi-moderate: #FFFF00;
+      --aqi-usg: #FF7E00;
+      --aqi-unhealthy: #FF0000;
+      --aqi-very-unhealthy: #8F3F97;
+      --aqi-hazardous: #7E0023;
+
+      /* Backgrounds */
+      --bg-primary: #0A0E14;
+      --bg-secondary: #1A1F2E;
+      --bg-tertiary: #242B3D;
+      --bg-hover: #2E3548;
+
+      /* Borders */
+      --border-primary: #3D4556;
+      --border-secondary: #4E5566;
+      --border-accent: #5E6576;
+
+      /* Text */
+      --text-primary: #E8EAED;
+      --text-secondary: #A8AAAD;
+      --text-tertiary: #6C6E71;
+      --text-inverse: #0A0E14;
+
+      /* Accents */
+      --accent-primary: #00BCD4;
+      --accent-info: #2196F3;
+      --accent-success: #00E400;
+      --accent-warning: #FF7E00;
+      --accent-error: #FF0000;
+
+      /* Typography */
+      --font-primary: 'Space Grotesk', 'Arial', sans-serif;
+      --font-mono: 'Roboto Mono', 'Courier New', monospace;
+
+      /* Spacing */
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --space-2xl: 32px;
+      --space-3xl: 48px;
+
+      /* Animations */
+      --duration-fast: 150ms;
+      --duration-normal: 250ms;
+      --duration-slow: 400ms;
+      --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    /* === RESET & BASE === */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* === LAYOUT === */
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* === SIDEBAR === */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-primary);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-xl);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-3xl);
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-primary);
+      clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+      position: relative;
+    }
+
+    .logo-mark::before {
+      content: '';
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      height: 4px;
+      background: var(--aqi-good);
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      margin-bottom: var(--space-3xl);
+    }
+
+    .nav-item {
+      margin-bottom: var(--space-sm);
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 0;
+      transition: background var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background: var(--bg-tertiary);
+      color: var(--accent-primary);
+      border-left: 4px solid var(--accent-primary);
+      padding-left: calc(var(--space-lg) - 4px);
+    }
+
+    .nav-link .material-icons-outlined {
+      font-size: 24px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: var(--space-xl);
+      border-top: 1px solid var(--border-primary);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      cursor: pointer;
+      transition: background var(--duration-fast) var(--ease-out);
+    }
+
+    .user-profile:hover {
+      background: var(--bg-hover);
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .user-role {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* === HEADER === */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-primary);
+      padding: var(--space-lg) var(--space-2xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.25px;
+    }
+
+    .building-selector {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .building-dropdown {
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .building-dropdown:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--aqi-good);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .icon-btn .material-icons-outlined {
+      font-size: 24px;
+    }
+
+    /* === PAGE CONTENT === */
+    .page-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-2xl);
+    }
+
+    /* === STATS CARDS === */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-lg);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      padding: var(--space-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-accent);
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--bg-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-primary);
+    }
+
+    .stat-icon .material-icons-outlined {
+      font-size: 28px;
+    }
+
+    .stat-content {
+      flex: 1;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: var(--space-xs);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card.success .stat-icon { color: var(--accent-success); }
+    .stat-card.warning .stat-icon { color: var(--accent-warning); }
+    .stat-card.error .stat-icon { color: var(--accent-error); }
+
+    /* === FILTER PANEL === */
+    .filter-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 200px;
+    }
+
+    .filter-group.search {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-input {
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .filter-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .filter-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box .material-icons-outlined {
+      position: absolute;
+      left: var(--space-md);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      padding-left: var(--space-3xl);
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 2px solid var(--border-secondary);
+      color: var(--text-secondary);
+      padding: var(--space-sm) var(--space-lg);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+      align-self: flex-end;
+    }
+
+    .btn-reset:hover {
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+    }
+
+    /* === DEVICE TABLE === */
+    .table-container {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: var(--space-lg);
+      border-bottom: 1px solid var(--border-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .table-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      border: none;
+      color: var(--text-inverse);
+      padding: var(--space-sm) var(--space-lg);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background var(--duration-fast) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background: #00A8BD;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-sm) var(--space-lg);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .device-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .device-table thead {
+      background: var(--bg-tertiary);
+      border-top: 1px solid var(--border-primary);
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .device-table th {
+      padding: var(--space-md) var(--space-lg);
+      text-align: left;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-right: 1px solid var(--border-primary);
+    }
+
+    .device-table th:last-child {
+      border-right: none;
+    }
+
+    .device-table th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    .device-table th.sortable:hover {
+      color: var(--text-primary);
+    }
+
+    .device-table th.sortable::after {
+      content: 'unfold_more';
+      font-family: 'Material Icons Outlined';
+      font-size: 16px;
+      margin-left: var(--space-xs);
+      opacity: 0.5;
+    }
+
+    .device-table th.sortable.sorted-asc::after {
+      content: 'arrow_upward';
+      opacity: 1;
+    }
+
+    .device-table th.sortable.sorted-desc::after {
+      content: 'arrow_downward';
+      opacity: 1;
+    }
+
+    .device-table tbody tr {
+      border-bottom: 1px solid var(--border-primary);
+      transition: background var(--duration-fast) var(--ease-out);
+    }
+
+    .device-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .device-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .device-table tbody tr.selected {
+      background: rgba(0, 188, 212, 0.1);
+    }
+
+    .device-table td {
+      padding: var(--space-lg);
+      font-size: 14px;
+      border-right: 1px solid var(--border-primary);
+    }
+
+    .device-table td:last-child {
+      border-right: none;
+    }
+
+    .checkbox-cell {
+      width: 40px;
+    }
+
+    .checkbox-cell input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--accent-primary);
+    }
+
+    .status-cell {
+      width: 60px;
+      text-align: center;
+    }
+
+    .device-status-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .device-status-indicator.online {
+      background: var(--accent-success);
+      box-shadow: 0 0 8px var(--accent-success);
+    }
+
+    .device-status-indicator.offline {
+      background: var(--accent-error);
+      box-shadow: 0 0 8px var(--accent-error);
+    }
+
+    .device-status-indicator.warning {
+      background: var(--accent-warning);
+      box-shadow: 0 0 8px var(--accent-warning);
+    }
+
+    .device-id {
+      font-family: var(--font-mono);
+      color: var(--accent-primary);
+      font-weight: 500;
+    }
+
+    .location-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .location-floor {
+      font-weight: 500;
+    }
+
+    .location-room {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .aqi-reading {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .aqi-reading.good { color: var(--aqi-good); }
+    .aqi-reading.moderate { color: var(--aqi-moderate); }
+    .aqi-reading.usg { color: var(--aqi-usg); }
+    .aqi-reading.unhealthy { color: var(--aqi-unhealthy); }
+
+    .battery-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .battery-icon {
+      font-size: 20px;
+    }
+
+    .battery-icon.full { color: var(--accent-success); }
+    .battery-icon.medium { color: var(--accent-warning); }
+    .battery-icon.low { color: var(--accent-error); }
+
+    .battery-percentage {
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .last-update {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      background: transparent;
+      border: 1px solid var(--border-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .btn-icon.danger:hover {
+      border-color: var(--accent-error);
+      color: var(--accent-error);
+    }
+
+    .btn-icon .material-icons-outlined {
+      font-size: 18px;
+    }
+
+    /* === PAGINATION === */
+    .table-footer {
+      padding: var(--space-lg);
+      border-top: 1px solid var(--border-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rows-per-page {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .rows-per-page select {
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .pagination-info {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-right: var(--space-md);
+    }
+
+    .pagination-btn {
+      width: 32px;
+      height: 32px;
+      background: transparent;
+      border: 1px solid var(--border-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      background: var(--bg-tertiary);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .pagination-btn .material-icons-outlined {
+      font-size: 18px;
+    }
+
+    /* === BULK ACTIONS BAR === */
+    .bulk-actions-bar {
+      position: fixed;
+      bottom: var(--space-2xl);
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-tertiary);
+      border: 2px solid var(--accent-primary);
+      padding: var(--space-lg) var(--space-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xl);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transition: all var(--duration-normal) var(--ease-out);
+      z-index: 100;
+    }
+
+    .bulk-actions-bar.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .bulk-actions-info {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .bulk-actions-info strong {
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+    }
+
+    .bulk-actions-buttons {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    /* === DEVICE DETAILS PANEL === */
+    .details-panel {
+      position: fixed;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 600px;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border-primary);
+      transform: translateX(100%);
+      transition: transform var(--duration-slow) var(--ease-out);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .details-panel.open {
+      transform: translateX(0);
+    }
+
+    .details-header {
+      padding: var(--space-xl);
+      border-bottom: 1px solid var(--border-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .details-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .btn-close {
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    .btn-close:hover {
+      color: var(--text-primary);
+    }
+
+    .details-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-xl);
+    }
+
+    .detail-section {
+      margin-bottom: var(--space-2xl);
+    }
+
+    .detail-section-title {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-lg);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .detail-item-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .detail-item-value {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+    }
+
+    .param-mini-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      border-left: 3px solid var(--accent-success);
+      padding: var(--space-md);
+    }
+
+    .param-mini-name {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .param-mini-value {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .param-mini-unit {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-left: var(--space-xs);
+    }
+
+    .log-list {
+      list-style: none;
+    }
+
+    .log-item {
+      padding: var(--space-md);
+      background: var(--bg-tertiary);
+      border-left: 3px solid var(--border-primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .log-item.success {
+      border-left-color: var(--accent-success);
+    }
+
+    .log-item.warning {
+      border-left-color: var(--accent-warning);
+    }
+
+    .log-item.error {
+      border-left-color: var(--accent-error);
+    }
+
+    .log-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .log-message {
+      font-size: 13px;
+    }
+
+    /* === SCROLLBAR STYLING === */
+    .page-content::-webkit-scrollbar,
+    .details-content::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .page-content::-webkit-scrollbar-track,
+    .details-content::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    .page-content::-webkit-scrollbar-thumb,
+    .details-content::-webkit-scrollbar-thumb {
+      background: var(--border-primary);
+    }
+
+    .page-content::-webkit-scrollbar-thumb:hover,
+    .details-content::-webkit-scrollbar-thumb:hover {
+      background: var(--border-accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-mark"></div>
+        <div class="logo-text">AirMonitor</div>
+      </div>
+
+      <nav>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="index.html" class="nav-link">
+              <span class="material-icons-outlined">dashboard</span>
+              Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="historical.html" class="nav-link">
+              <span class="material-icons-outlined">timeline</span>
+              Historical
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="3d-map.html" class="nav-link">
+              <span class="material-icons-outlined">view_in_ar</span>
+              3D Floor Map
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="devices.html" class="nav-link active">
+              <span class="material-icons-outlined">sensors</span>
+              Devices
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#settings" class="nav-link">
+              <span class="material-icons-outlined">settings</span>
+              Settings
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">JD</div>
+          <div class="user-info">
+            <div class="user-name">John Doe</div>
+            <div class="user-role">Building Manager</div>
+          </div>
+          <span class="material-icons-outlined">expand_more</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- HEADER -->
+      <header class="header">
+        <div class="header-left">
+          <h1 class="page-title">Device Management</h1>
+          <div class="building-selector">
+            <span class="material-icons-outlined" style="font-size: 20px;">domain</span>
+            <select class="building-dropdown">
+              <option>Tech Plaza Building A</option>
+              <option>Tech Plaza Building B</option>
+              <option>Office Complex Downtown</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="live-indicator">
+            <div class="status-dot"></div>
+            Live Updates
+          </div>
+
+          <button class="icon-btn">
+            <span class="material-icons-outlined">sync</span>
+          </button>
+
+          <button class="icon-btn">
+            <span class="material-icons-outlined">add</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGE CONTENT -->
+      <div class="page-content">
+        <!-- DEVICE STATISTICS -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <span class="material-icons-outlined">sensors</span>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">24</div>
+              <div class="stat-label">Total Devices</div>
+            </div>
+          </div>
+
+          <div class="stat-card success">
+            <div class="stat-icon">
+              <span class="material-icons-outlined">check_circle</span>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">21</div>
+              <div class="stat-label">Online Devices</div>
+            </div>
+          </div>
+
+          <div class="stat-card error">
+            <div class="stat-icon">
+              <span class="material-icons-outlined">error</span>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">2</div>
+              <div class="stat-label">Offline/Error</div>
+            </div>
+          </div>
+
+          <div class="stat-card warning">
+            <div class="stat-icon">
+              <span class="material-icons-outlined">battery_alert</span>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">1</div>
+              <div class="stat-label">Low Battery</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILTER PANEL -->
+        <div class="filter-panel">
+          <div class="filter-group search">
+            <label class="filter-label">Search Devices</label>
+            <div class="search-box">
+              <span class="material-icons-outlined">search</span>
+              <input type="text" class="filter-input" placeholder="Search by device name or ID...">
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Floor</label>
+            <select class="filter-input">
+              <option>All Floors</option>
+              <option>Floor 1</option>
+              <option>Floor 2</option>
+              <option>Floor 3</option>
+              <option>Floor 4</option>
+              <option>Floor 5</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Status</label>
+            <select class="filter-input">
+              <option>All Status</option>
+              <option>Online</option>
+              <option>Offline</option>
+              <option>Low Battery</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Room Type</label>
+            <select class="filter-input">
+              <option>All Rooms</option>
+              <option>Conference Room</option>
+              <option>Open Workspace</option>
+              <option>Private Office</option>
+              <option>Lobby</option>
+            </select>
+          </div>
+
+          <button class="btn-reset">
+            <span class="material-icons-outlined" style="font-size: 18px;">restart_alt</span>
+            Reset Filters
+          </button>
+        </div>
+
+        <!-- DEVICE TABLE -->
+        <div class="table-container">
+          <div class="table-header">
+            <h2 class="table-title">All Devices (24)</h2>
+            <div class="table-actions">
+              <button class="btn-secondary">
+                <span class="material-icons-outlined" style="font-size: 18px;">file_download</span>
+                Export CSV
+              </button>
+              <button class="btn-primary">
+                <span class="material-icons-outlined" style="font-size: 18px;">add</span>
+                Add Device
+              </button>
+            </div>
+          </div>
+
+          <table class="device-table">
+            <thead>
+              <tr>
+                <th class="checkbox-cell">
+                  <input type="checkbox" id="select-all">
+                </th>
+                <th class="status-cell">Status</th>
+                <th class="sortable">Device ID</th>
+                <th class="sortable">Location</th>
+                <th class="sortable">AQI Reading</th>
+                <th class="sortable">Battery</th>
+                <th class="sortable">Last Update</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="row-checkbox"></td>
+                <td class="status-cell"><span class="device-status-indicator online"></span></td>
+                <td><span class="device-id">AQ-F3-01</span></td>
+                <td>
+                  <div class="location-text">
+                    <span class="location-floor">Floor 3</span>
+                    <span class="location-room">Conference Room A</span>
+                  </div>
+                </td>
+                <td><span class="aqi-reading good">42</span></td>
+                <td>
+                  <div class="battery-cell">
+                    <span class="material-icons-outlined battery-icon full">battery_full</span>
+                    <span class="battery-percentage">92%</span>
+                  </div>
+                </td>
+                <td><span class="last-update">2 min ago</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" title="View Details" onclick="openDetailsPanel()">
+                      <span class="material-icons-outlined">visibility</span>
+                    </button>
+                    <button class="btn-icon" title="Restart Device">
+                      <span class="material-icons-outlined">restart_alt</span>
+                    </button>
+                    <button class="btn-icon danger" title="Remove Device">
+                      <span class="material-icons-outlined">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="row-checkbox"></td>
+                <td class="status-cell"><span class="device-status-indicator online"></span></td>
+                <td><span class="device-id">AQ-F2-05</span></td>
+                <td>
+                  <div class="location-text">
+                    <span class="location-floor">Floor 2</span>
+                    <span class="location-room">Open Workspace</span>
+                  </div>
+                </td>
+                <td><span class="aqi-reading good">38</span></td>
+                <td>
+                  <div class="battery-cell">
+                    <span class="material-icons-outlined battery-icon medium">battery_5_bar</span>
+                    <span class="battery-percentage">78%</span>
+                  </div>
+                </td>
+                <td><span class="last-update">5 min ago</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" title="View Details" onclick="openDetailsPanel()">
+                      <span class="material-icons-outlined">visibility</span>
+                    </button>
+                    <button class="btn-icon" title="Restart Device">
+                      <span class="material-icons-outlined">restart_alt</span>
+                    </button>
+                    <button class="btn-icon danger" title="Remove Device">
+                      <span class="material-icons-outlined">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="row-checkbox"></td>
+                <td class="status-cell"><span class="device-status-indicator offline"></span></td>
+                <td><span class="device-id">AQ-F1-03</span></td>
+                <td>
+                  <div class="location-text">
+                    <span class="location-floor">Floor 1</span>
+                    <span class="location-room">Lobby</span>
+                  </div>
+                </td>
+                <td><span class="aqi-reading">--</span></td>
+                <td>
+                  <div class="battery-cell">
+                    <span class="material-icons-outlined battery-icon low">battery_1_bar</span>
+                    <span class="battery-percentage">15%</span>
+                  </div>
+                </td>
+                <td><span class="last-update">2 hours ago</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" title="View Details" onclick="openDetailsPanel()">
+                      <span class="material-icons-outlined">visibility</span>
+                    </button>
+                    <button class="btn-icon" title="Restart Device">
+                      <span class="material-icons-outlined">restart_alt</span>
+                    </button>
+                    <button class="btn-icon danger" title="Remove Device">
+                      <span class="material-icons-outlined">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="row-checkbox"></td>
+                <td class="status-cell"><span class="device-status-indicator online"></span></td>
+                <td><span class="device-id">AQ-F4-02</span></td>
+                <td>
+                  <div class="location-text">
+                    <span class="location-floor">Floor 4</span>
+                    <span class="location-room">Executive Suite</span>
+                  </div>
+                </td>
+                <td><span class="aqi-reading good">35</span></td>
+                <td>
+                  <div class="battery-cell">
+                    <span class="material-icons-outlined battery-icon full">battery_full</span>
+                    <span class="battery-percentage">95%</span>
+                  </div>
+                </td>
+                <td><span class="last-update">1 min ago</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" title="View Details" onclick="openDetailsPanel()">
+                      <span class="material-icons-outlined">visibility</span>
+                    </button>
+                    <button class="btn-icon" title="Restart Device">
+                      <span class="material-icons-outlined">restart_alt</span>
+                    </button>
+                    <button class="btn-icon danger" title="Remove Device">
+                      <span class="material-icons-outlined">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="row-checkbox"></td>
+                <td class="status-cell"><span class="device-status-indicator online"></span></td>
+                <td><span class="device-id">AQ-F3-07</span></td>
+                <td>
+                  <div class="location-text">
+                    <span class="location-floor">Floor 3</span>
+                    <span class="location-room">Conference Room B</span>
+                  </div>
+                </td>
+                <td><span class="aqi-reading moderate">68</span></td>
+                <td>
+                  <div class="battery-cell">
+                    <span class="material-icons-outlined battery-icon full">battery_full</span>
+                    <span class="battery-percentage">88%</span>
+                  </div>
+                </td>
+                <td><span class="last-update">3 min ago</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" title="View Details" onclick="openDetailsPanel()">
+                      <span class="material-icons-outlined">visibility</span>
+                    </button>
+                    <button class="btn-icon" title="Restart Device">
+                      <span class="material-icons-outlined">restart_alt</span>
+                    </button>
+                    <button class="btn-icon danger" title="Remove Device">
+                      <span class="material-icons-outlined">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="row-checkbox"></td>
+                <td class="status-cell"><span class="device-status-indicator warning"></span></td>
+                <td><span class="device-id">AQ-F2-12</span></td>
+                <td>
+                  <div class="location-text">
+                    <span class="location-floor">Floor 2</span>
+                    <span class="location-room">Private Office 2A</span>
+                  </div>
+                </td>
+                <td><span class="aqi-reading usg">125</span></td>
+                <td>
+                  <div class="battery-cell">
+                    <span class="material-icons-outlined battery-icon medium">battery_4_bar</span>
+                    <span class="battery-percentage">65%</span>
+                  </div>
+                </td>
+                <td><span class="last-update">7 min ago</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" title="View Details" onclick="openDetailsPanel()">
+                      <span class="material-icons-outlined">visibility</span>
+                    </button>
+                    <button class="btn-icon" title="Restart Device">
+                      <span class="material-icons-outlined">restart_alt</span>
+                    </button>
+                    <button class="btn-icon danger" title="Remove Device">
+                      <span class="material-icons-outlined">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="row-checkbox"></td>
+                <td class="status-cell"><span class="device-status-indicator online"></span></td>
+                <td><span class="device-id">AQ-F5-01</span></td>
+                <td>
+                  <div class="location-text">
+                    <span class="location-floor">Floor 5</span>
+                    <span class="location-room">Server Room</span>
+                  </div>
+                </td>
+                <td><span class="aqi-reading good">28</span></td>
+                <td>
+                  <div class="battery-cell">
+                    <span class="material-icons-outlined battery-icon full">battery_full</span>
+                    <span class="battery-percentage">100%</span>
+                  </div>
+                </td>
+                <td><span class="last-update">30 sec ago</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" title="View Details" onclick="openDetailsPanel()">
+                      <span class="material-icons-outlined">visibility</span>
+                    </button>
+                    <button class="btn-icon" title="Restart Device">
+                      <span class="material-icons-outlined">restart_alt</span>
+                    </button>
+                    <button class="btn-icon danger" title="Remove Device">
+                      <span class="material-icons-outlined">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="row-checkbox"></td>
+                <td class="status-cell"><span class="device-status-indicator offline"></span></td>
+                <td><span class="device-id">AQ-F1-08</span></td>
+                <td>
+                  <div class="location-text">
+                    <span class="location-floor">Floor 1</span>
+                    <span class="location-room">Cafeteria</span>
+                  </div>
+                </td>
+                <td><span class="aqi-reading">--</span></td>
+                <td>
+                  <div class="battery-cell">
+                    <span class="material-icons-outlined battery-icon medium">battery_3_bar</span>
+                    <span class="battery-percentage">45%</span>
+                  </div>
+                </td>
+                <td><span class="last-update">1 hour ago</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" title="View Details" onclick="openDetailsPanel()">
+                      <span class="material-icons-outlined">visibility</span>
+                    </button>
+                    <button class="btn-icon" title="Restart Device">
+                      <span class="material-icons-outlined">restart_alt</span>
+                    </button>
+                    <button class="btn-icon danger" title="Remove Device">
+                      <span class="material-icons-outlined">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="row-checkbox"></td>
+                <td class="status-cell"><span class="device-status-indicator online"></span></td>
+                <td><span class="device-id">AQ-F4-09</span></td>
+                <td>
+                  <div class="location-text">
+                    <span class="location-floor">Floor 4</span>
+                    <span class="location-room">Board Room</span>
+                  </div>
+                </td>
+                <td><span class="aqi-reading good">40</span></td>
+                <td>
+                  <div class="battery-cell">
+                    <span class="material-icons-outlined battery-icon full">battery_full</span>
+                    <span class="battery-percentage">91%</span>
+                  </div>
+                </td>
+                <td><span class="last-update">4 min ago</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" title="View Details" onclick="openDetailsPanel()">
+                      <span class="material-icons-outlined">visibility</span>
+                    </button>
+                    <button class="btn-icon" title="Restart Device">
+                      <span class="material-icons-outlined">restart_alt</span>
+                    </button>
+                    <button class="btn-icon danger" title="Remove Device">
+                      <span class="material-icons-outlined">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="row-checkbox"></td>
+                <td class="status-cell"><span class="device-status-indicator online"></span></td>
+                <td><span class="device-id">AQ-F2-15</span></td>
+                <td>
+                  <div class="location-text">
+                    <span class="location-floor">Floor 2</span>
+                    <span class="location-room">Open Workspace South</span>
+                  </div>
+                </td>
+                <td><span class="aqi-reading good">45</span></td>
+                <td>
+                  <div class="battery-cell">
+                    <span class="material-icons-outlined battery-icon medium">battery_5_bar</span>
+                    <span class="battery-percentage">72%</span>
+                  </div>
+                </td>
+                <td><span class="last-update">6 min ago</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon" title="View Details" onclick="openDetailsPanel()">
+                      <span class="material-icons-outlined">visibility</span>
+                    </button>
+                    <button class="btn-icon" title="Restart Device">
+                      <span class="material-icons-outlined">restart_alt</span>
+                    </button>
+                    <button class="btn-icon danger" title="Remove Device">
+                      <span class="material-icons-outlined">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="table-footer">
+            <div class="rows-per-page">
+              <span>Rows per page:</span>
+              <select>
+                <option selected>10</option>
+                <option>25</option>
+                <option>50</option>
+              </select>
+            </div>
+
+            <div class="pagination">
+              <span class="pagination-info">1-10 of 24</span>
+              <button class="pagination-btn" disabled>
+                <span class="material-icons-outlined">chevron_left</span>
+              </button>
+              <button class="pagination-btn">
+                <span class="material-icons-outlined">chevron_right</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- BULK ACTIONS BAR -->
+  <div class="bulk-actions-bar" id="bulkActionsBar">
+    <div class="bulk-actions-info">
+      <strong id="selectedCount">0</strong> devices selected
+    </div>
+    <div class="bulk-actions-buttons">
+      <button class="btn-secondary">
+        <span class="material-icons-outlined" style="font-size: 18px;">file_download</span>
+        Export Selected
+      </button>
+      <button class="btn-secondary">
+        <span class="material-icons-outlined" style="font-size: 18px;">restart_alt</span>
+        Restart Selected
+      </button>
+      <button class="btn-secondary">
+        <span class="material-icons-outlined" style="font-size: 18px;">close</span>
+        Deselect All
+      </button>
+    </div>
+  </div>
+
+  <!-- DEVICE DETAILS PANEL -->
+  <div class="details-panel" id="detailsPanel">
+    <div class="details-header">
+      <h2 class="details-title">Device Details</h2>
+      <button class="btn-close" onclick="closeDetailsPanel()">
+        <span class="material-icons-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="details-content">
+      <!-- DEVICE INFO -->
+      <div class="detail-section">
+        <h3 class="detail-section-title">Device Information</h3>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-item-label">Device ID</span>
+            <span class="detail-item-value device-id">AQ-F3-01</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">Status</span>
+            <span class="detail-item-value" style="color: var(--accent-success);">Online</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">Floor</span>
+            <span class="detail-item-value">Floor 3</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">Room</span>
+            <span class="detail-item-value">Conference Room A</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">Model</span>
+            <span class="detail-item-value">AirSense Pro X14</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">Serial Number</span>
+            <span class="detail-item-value">AS14-2024-03752</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">Firmware Version</span>
+            <span class="detail-item-value">v2.4.8</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">Battery Level</span>
+            <span class="detail-item-value" style="color: var(--accent-success);">92%</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">Last Update</span>
+            <span class="detail-item-value">2 min ago</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">Installation Date</span>
+            <span class="detail-item-value">Jan 15, 2025</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CURRENT READINGS -->
+      <div class="detail-section">
+        <h3 class="detail-section-title">Current Readings (All 14 Parameters)</h3>
+        <div class="params-grid">
+          <div class="param-mini-card">
+            <div class="param-mini-name">PM2.5</div>
+            <div class="param-mini-value">
+              8.2<span class="param-mini-unit">μg/m³</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">PM10</div>
+            <div class="param-mini-value">
+              12.5<span class="param-mini-unit">μg/m³</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">CO₂</div>
+            <div class="param-mini-value">
+              850<span class="param-mini-unit">ppm</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">Temperature</div>
+            <div class="param-mini-value">
+              22.5<span class="param-mini-unit">°C</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">Humidity</div>
+            <div class="param-mini-value">
+              45<span class="param-mini-unit">%</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">VOC</div>
+            <div class="param-mini-value">
+              120<span class="param-mini-unit">ppb</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">CO</div>
+            <div class="param-mini-value">
+              2.4<span class="param-mini-unit">ppm</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">H₂S</div>
+            <div class="param-mini-value">
+              0.05<span class="param-mini-unit">ppm</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">NH₃</div>
+            <div class="param-mini-value">
+              1.2<span class="param-mini-unit">ppm</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">CH₄</div>
+            <div class="param-mini-value">
+              0.8<span class="param-mini-unit">ppm</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">C₃H₈</div>
+            <div class="param-mini-value">
+              0.3<span class="param-mini-unit">ppm</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">O₂</div>
+            <div class="param-mini-value">
+              20.9<span class="param-mini-unit">%</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">O₃</div>
+            <div class="param-mini-value">
+              35<span class="param-mini-unit">ppb</span>
+            </div>
+          </div>
+          <div class="param-mini-card">
+            <div class="param-mini-name">SO₂</div>
+            <div class="param-mini-value">
+              8.5<span class="param-mini-unit">ppb</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONNECTION HISTORY -->
+      <div class="detail-section">
+        <h3 class="detail-section-title">Connection History & Logs</h3>
+        <ul class="log-list">
+          <li class="log-item success">
+            <div class="log-time">2026-02-16 14:32:15</div>
+            <div class="log-message">Device connected successfully</div>
+          </li>
+          <li class="log-item success">
+            <div class="log-time">2026-02-16 14:30:22</div>
+            <div class="log-message">Sensor calibration completed</div>
+          </li>
+          <li class="log-item warning">
+            <div class="log-time">2026-02-16 12:15:08</div>
+            <div class="log-message">High CO₂ levels detected (890 ppm)</div>
+          </li>
+          <li class="log-item success">
+            <div class="log-time">2026-02-16 09:00:00</div>
+            <div class="log-message">Daily diagnostics passed</div>
+          </li>
+          <li class="log-item error">
+            <div class="log-time">2026-02-15 18:45:33</div>
+            <div class="log-message">Connection timeout, retrying...</div>
+          </li>
+          <li class="log-item success">
+            <div class="log-time">2026-02-15 18:45:40</div>
+            <div class="log-message">Connection restored</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Table sorting
+    const sortButtons = document.querySelectorAll('.sortable');
+    sortButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        sortButtons.forEach(b => {
+          if (b !== this) {
+            b.classList.remove('sorted-asc', 'sorted-desc');
+          }
+        });
+
+        if (this.classList.contains('sorted-asc')) {
+          this.classList.remove('sorted-asc');
+          this.classList.add('sorted-desc');
+        } else if (this.classList.contains('sorted-desc')) {
+          this.classList.remove('sorted-desc');
+        } else {
+          this.classList.add('sorted-asc');
+        }
+      });
+    });
+
+    // Checkbox handling
+    const selectAllCheckbox = document.getElementById('select-all');
+    const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+    const bulkActionsBar = document.getElementById('bulkActionsBar');
+    const selectedCountEl = document.getElementById('selectedCount');
+
+    function updateBulkActions() {
+      const checkedCount = document.querySelectorAll('.row-checkbox:checked').length;
+      selectedCountEl.textContent = checkedCount;
+
+      if (checkedCount > 0) {
+        bulkActionsBar.classList.add('show');
+      } else {
+        bulkActionsBar.classList.remove('show');
+      }
+
+      // Update select-all state
+      selectAllCheckbox.checked = checkedCount === rowCheckboxes.length;
+      selectAllCheckbox.indeterminate = checkedCount > 0 && checkedCount < rowCheckboxes.length;
+    }
+
+    selectAllCheckbox.addEventListener('change', function() {
+      rowCheckboxes.forEach(cb => {
+        cb.checked = this.checked;
+        cb.closest('tr').classList.toggle('selected', this.checked);
+      });
+      updateBulkActions();
+    });
+
+    rowCheckboxes.forEach(cb => {
+      cb.addEventListener('change', function() {
+        this.closest('tr').classList.toggle('selected', this.checked);
+        updateBulkActions();
+      });
+    });
+
+    // Details panel
+    function openDetailsPanel() {
+      document.getElementById('detailsPanel').classList.add('open');
+    }
+
+    function closeDetailsPanel() {
+      document.getElementById('detailsPanel').classList.remove('open');
+    }
+
+    // Close panel on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeDetailsPanel();
+      }
+    });
+  </script>
+</body>
+</html>

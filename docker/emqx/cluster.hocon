@@ -1,0 +1,46 @@
+## ============================================================================
+## EMQX 5.x Configuration - PostgreSQL Authentication & Authorization
+## HOCON format configuration file
+## ============================================================================
+
+authentication = [
+  {
+    mechanism = password_based
+    backend = postgresql
+    enable = true
+
+    password_hash_algorithm {
+      name = bcrypt
+    }
+
+    server = "postgres-auth:5432"
+    database = "emqx_auth"
+    username = "emqx_auth"
+    password = "emqx_auth_pass_123"
+    auto_reconnect = true
+    pool_size = 8
+
+    query = "SELECT password_hash, salt, is_superuser FROM mqtt_user WHERE username = ${username} LIMIT 1"
+  }
+]
+
+authorization {
+  no_match = deny
+  deny_action = disconnect
+
+  sources = [
+    {
+      type = postgresql
+      enable = true
+
+      server = "postgres-auth:5432"
+      database = "emqx_auth"
+      username = "emqx_auth"
+      password = "emqx_auth_pass_123"
+      auto_reconnect = true
+      pool_size = 8
+
+      query = "SELECT permission, action, topic FROM mqtt_acl WHERE username = ${username}"
+    }
+  ]
+}

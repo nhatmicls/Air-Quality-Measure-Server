@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Floor Map - AQI Monitoring System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <style>
+    /* === DESIGN SYSTEM TOKENS === */
+    :root {
+      /* AQI Colors */
+      --aqi-good: #00E400;
+      --aqi-moderate: #FFFF00;
+      --aqi-usg: #FF7E00;
+      --aqi-unhealthy: #FF0000;
+      --aqi-very-unhealthy: #8F3F97;
+      --aqi-hazardous: #7E0023;
+
+      /* Backgrounds */
+      --bg-primary: #0A0E14;
+      --bg-secondary: #1A1F2E;
+      --bg-tertiary: #242B3D;
+      --bg-hover: #2E3548;
+
+      /* Borders */
+      --border-primary: #3D4556;
+      --border-secondary: #4E5566;
+      --border-accent: #5E6576;
+
+      /* Text */
+      --text-primary: #E8EAED;
+      --text-secondary: #A8AAAD;
+      --text-tertiary: #6C6E71;
+      --text-inverse: #0A0E14;
+
+      /* Accents */
+      --accent-primary: #00BCD4;
+      --accent-info: #2196F3;
+      --accent-success: #00E400;
+      --accent-warning: #FF7E00;
+      --accent-error: #FF0000;
+
+      /* Typography */
+      --font-primary: 'Space Grotesk', 'Arial', sans-serif;
+      --font-mono: 'Roboto Mono', 'Courier New', monospace;
+
+      /* Spacing */
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --space-2xl: 32px;
+      --space-3xl: 48px;
+      --space-4xl: 64px;
+
+      /* Animations */
+      --duration-fast: 150ms;
+      --duration-normal: 250ms;
+      --duration-slow: 400ms;
+      --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    /* === RESET & BASE === */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    /* === LAYOUT === */
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* === SIDEBAR === */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-primary);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-xl);
+      flex-shrink: 0;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-3xl);
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-primary);
+      clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+      position: relative;
+    }
+
+    .logo-mark::before {
+      content: '';
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      height: 4px;
+      background: var(--aqi-good);
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      margin-bottom: var(--space-3xl);
+    }
+
+    .nav-item {
+      margin-bottom: var(--space-sm);
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 0;
+      transition: background var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background: var(--bg-tertiary);
+      color: var(--accent-primary);
+      border-left: 4px solid var(--accent-primary);
+      padding-left: calc(var(--space-lg) - 4px);
+    }
+
+    .nav-link .material-icons-outlined {
+      font-size: 24px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: var(--space-xl);
+      border-top: 1px solid var(--border-primary);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      cursor: pointer;
+      transition: background var(--duration-fast) var(--ease-out);
+    }
+
+    .user-profile:hover {
+      background: var(--bg-hover);
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .user-role {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* === HEADER === */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-primary);
+      padding: var(--space-lg) var(--space-2xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.25px;
+    }
+
+    .building-selector {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .building-dropdown {
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .building-dropdown:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--aqi-good);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .icon-btn .material-icons-outlined {
+      font-size: 24px;
+    }
+
+    /* === 3D MAP VIEWPORT CONTAINER === */
+    .map-container {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* === FLOOR SELECTOR === */
+    .floor-selector {
+      width: 200px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-primary);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .floor-selector-header {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .floor-btn {
+      width: 100%;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-primary);
+      color: var(--text-primary);
+      padding: var(--space-md) var(--space-lg);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .floor-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-accent);
+    }
+
+    .floor-btn.active {
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      border-color: var(--accent-primary);
+    }
+
+    .floor-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 2px 6px;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+    }
+
+    .floor-btn.active .floor-badge {
+      background: rgba(10, 14, 20, 0.3);
+      color: var(--text-inverse);
+    }
+
+    /* === 3D VIEWPORT === */
+    .viewport-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .viewport-controls {
+      position: absolute;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      z-index: 10;
+    }
+
+    .control-btn {
+      width: 48px;
+      height: 48px;
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-primary);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .control-btn:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--accent-primary);
+    }
+
+    .control-btn .material-icons-outlined {
+      font-size: 24px;
+    }
+
+    .control-divider {
+      height: 1px;
+      background: var(--border-primary);
+      margin: var(--space-xs) 0;
+    }
+
+    .viewport-3d {
+      flex: 1;
+      background: var(--bg-primary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* === 3D PLACEHOLDER FLOOR PLAN === */
+    .floor-plan-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background:
+        linear-gradient(to right, var(--border-primary) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-primary) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .floor-plan-content {
+      width: 80%;
+      height: 70%;
+      position: relative;
+      transform: perspective(1000px) rotateX(25deg) rotateZ(-5deg);
+      transform-style: preserve-3d;
+    }
+
+    .room {
+      position: absolute;
+      border: 2px solid var(--border-accent);
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: all var(--duration-normal) var(--ease-out);
+      cursor: pointer;
+    }
+
+    .room:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--accent-primary);
+      transform: translateZ(10px);
+    }
+
+    .room-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-sm);
+      font-weight: 500;
+    }
+
+    .room.highlighted .room-label {
+      color: var(--accent-primary);
+    }
+
+    /* Room positions - Floor 3 layout */
+    .room-1 { top: 10%; left: 5%; width: 25%; height: 35%; }
+    .room-2 { top: 10%; left: 32%; width: 30%; height: 35%; }
+    .room-3 { top: 10%; right: 5%; width: 28%; height: 35%; }
+    .room-4 { bottom: 10%; left: 5%; width: 40%; height: 38%; }
+    .room-5 { bottom: 10%; right: 5%; width: 48%; height: 38%; }
+
+    /* === SENSOR MARKERS === */
+    .sensor-marker {
+      width: 32px;
+      height: 32px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .sensor-marker:hover {
+      transform: scale(1.2) translateZ(20px);
+      box-shadow: 0 0 30px currentColor;
+    }
+
+    .sensor-marker.good { background: var(--aqi-good); color: var(--text-inverse); }
+    .sensor-marker.moderate { background: var(--aqi-moderate); color: var(--text-inverse); }
+    .sensor-marker.usg { background: var(--aqi-usg); color: var(--text-inverse); }
+    .sensor-marker.unhealthy { background: var(--aqi-unhealthy); color: var(--text-inverse); }
+
+    /* Sensor positions in rooms */
+    .sensor-1 { top: 45%; left: 48%; }
+    .sensor-2 { top: 40%; left: 50%; }
+    .sensor-3 { top: 45%; left: 47%; }
+    .sensor-4 { top: 50%; left: 48%; }
+    .sensor-5 { top: 48%; left: 50%; }
+
+    /* === LEGEND PANEL === */
+    .legend-panel {
+      position: absolute;
+      bottom: var(--space-xl);
+      left: var(--space-xl);
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-primary);
+      padding: var(--space-lg);
+      min-width: 280px;
+      z-index: 10;
+    }
+
+    .legend-title {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-md);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 12px;
+    }
+
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      flex-shrink: 0;
+    }
+
+    .legend-label {
+      flex: 1;
+      color: var(--text-primary);
+    }
+
+    .legend-range {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    .legend-divider {
+      height: 1px;
+      background: var(--border-primary);
+      margin: var(--space-sm) 0;
+    }
+
+    .legend-status-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 11px;
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+    }
+
+    /* === SENSOR DETAILS SIDEBAR === */
+    .sensor-details {
+      width: 320px;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border-primary);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform var(--duration-normal) var(--ease-out);
+    }
+
+    .sensor-details.open {
+      transform: translateX(0);
+    }
+
+    .sensor-details-header {
+      padding: var(--space-xl);
+      border-bottom: 1px solid var(--border-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sensor-details-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: var(--space-xs);
+    }
+
+    .close-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .sensor-info-section {
+      padding: var(--space-xl);
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-md);
+    }
+
+    .sensor-id {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .sensor-location {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-lg);
+    }
+
+    .sensor-status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-sm);
+    }
+
+    .status-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-value {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .status-value.good { color: var(--aqi-good); }
+    .status-value.moderate { color: var(--aqi-moderate); }
+
+    .readings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+
+    .reading-item {
+      background: var(--bg-tertiary);
+      padding: var(--space-md);
+      border-left: 3px solid var(--border-accent);
+    }
+
+    .reading-item.good {
+      border-left-color: var(--aqi-good);
+    }
+
+    .reading-name {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .reading-value {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .reading-unit {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+
+    /* === ROOM LIST BOTTOM PANEL === */
+    .room-list-panel {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-primary);
+      max-height: 240px;
+      overflow-y: auto;
+      transition: max-height var(--duration-normal) var(--ease-out);
+    }
+
+    .room-list-panel.collapsed {
+      max-height: 48px;
+      overflow: hidden;
+    }
+
+    .room-list-header {
+      padding: var(--space-lg) var(--space-xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .room-list-header:hover {
+      background: var(--bg-hover);
+    }
+
+    .room-list-title {
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .collapse-icon {
+      transition: transform var(--duration-fast) var(--ease-out);
+    }
+
+    .room-list-panel.collapsed .collapse-icon {
+      transform: rotate(180deg);
+    }
+
+    .room-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .room-table th {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: left;
+      padding: var(--space-md) var(--space-xl);
+      border-bottom: 2px solid var(--border-primary);
+    }
+
+    .room-table td {
+      padding: var(--space-lg) var(--space-xl);
+      border-bottom: 1px solid var(--border-primary);
+      font-size: 13px;
+    }
+
+    .room-table tr:hover {
+      background: var(--bg-hover);
+      cursor: pointer;
+    }
+
+    .room-name-cell {
+      font-weight: 500;
+    }
+
+    .sensor-count {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    .aqi-value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .aqi-value.good { color: var(--aqi-good); }
+    .aqi-value.moderate { color: var(--aqi-moderate); }
+
+    .room-status-badge {
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+
+    .room-status-badge.online {
+      background: rgba(0, 228, 0, 0.1);
+      color: var(--aqi-good);
+      border: 1px solid var(--aqi-good);
+    }
+
+    /* === SCROLLBAR STYLING === */
+    .sensor-details::-webkit-scrollbar,
+    .room-list-panel::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .sensor-details::-webkit-scrollbar-track,
+    .room-list-panel::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    .sensor-details::-webkit-scrollbar-thumb,
+    .room-list-panel::-webkit-scrollbar-thumb {
+      background: var(--border-primary);
+    }
+
+    .sensor-details::-webkit-scrollbar-thumb:hover,
+    .room-list-panel::-webkit-scrollbar-thumb:hover {
+      background: var(--border-accent);
+    }
+
+    /* === UTILITY CLASSES === */
+    .text-mono {
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-mark"></div>
+        <div class="logo-text">AirMonitor</div>
+      </div>
+
+      <nav>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="index.html" class="nav-link">
+              <span class="material-icons-outlined">dashboard</span>
+              Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="historical.html" class="nav-link">
+              <span class="material-icons-outlined">timeline</span>
+              Historical
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="3d-map.html" class="nav-link active">
+              <span class="material-icons-outlined">view_in_ar</span>
+              3D Floor Map
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="devices.html" class="nav-link">
+              <span class="material-icons-outlined">sensors</span>
+              Devices
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#settings" class="nav-link">
+              <span class="material-icons-outlined">settings</span>
+              Settings
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">JD</div>
+          <div class="user-info">
+            <div class="user-name">John Doe</div>
+            <div class="user-role">Building Manager</div>
+          </div>
+          <span class="material-icons-outlined">expand_more</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- HEADER -->
+      <header class="header">
+        <div class="header-left">
+          <h1 class="page-title">3D Floor Map</h1>
+          <div class="building-selector">
+            <span class="material-icons-outlined" style="font-size: 20px;">domain</span>
+            <select class="building-dropdown">
+              <option>Tech Plaza Building A</option>
+              <option>Tech Plaza Building B</option>
+              <option>Office Complex Downtown</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="live-indicator">
+            <div class="status-dot"></div>
+            Live Updates
+          </div>
+
+          <button class="icon-btn">
+            <span class="material-icons-outlined">fullscreen</span>
+          </button>
+
+          <button class="icon-btn">
+            <span class="material-icons-outlined">refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 3D MAP VIEWPORT CONTAINER -->
+      <div class="map-container">
+        <!-- FLOOR SELECTOR -->
+        <div class="floor-selector">
+          <div class="floor-selector-header">Select Floor</div>
+
+          <button class="floor-btn">
+            <span>All Floors</span>
+            <span class="floor-badge">24</span>
+          </button>
+
+          <button class="floor-btn">
+            <span>Floor 4</span>
+            <span class="floor-badge">6</span>
+          </button>
+
+          <button class="floor-btn active">
+            <span>Floor 3</span>
+            <span class="floor-badge">5</span>
+          </button>
+
+          <button class="floor-btn">
+            <span>Floor 2</span>
+            <span class="floor-badge">7</span>
+          </button>
+
+          <button class="floor-btn">
+            <span>Floor 1</span>
+            <span class="floor-badge">6</span>
+          </button>
+        </div>
+
+        <!-- 3D VIEWPORT -->
+        <div class="viewport-wrapper">
+          <!-- VIEW CONTROLS -->
+          <div class="viewport-controls">
+            <button class="control-btn" title="Zoom In">
+              <span class="material-icons-outlined">add</span>
+            </button>
+            <button class="control-btn" title="Zoom Out">
+              <span class="material-icons-outlined">remove</span>
+            </button>
+            <div class="control-divider"></div>
+            <button class="control-btn" title="Reset View">
+              <span class="material-icons-outlined">center_focus_strong</span>
+            </button>
+            <button class="control-btn" title="Toggle 2D/3D">
+              <span class="material-icons-outlined">threed_rotation</span>
+            </button>
+            <button class="control-btn" title="Toggle Labels">
+              <span class="material-icons-outlined">label</span>
+            </button>
+          </div>
+
+          <!-- 3D VIEWPORT PLACEHOLDER -->
+          <div class="viewport-3d">
+            <div class="floor-plan-placeholder">
+              <div class="floor-plan-content">
+                <!-- ROOM 1: Conference Room A -->
+                <div class="room room-1">
+                  <span class="room-label">Conference Room A</span>
+                  <div class="sensor-marker good sensor-1" data-sensor="AQ-F3-01">47</div>
+                </div>
+
+                <!-- ROOM 2: Conference Room B -->
+                <div class="room room-2">
+                  <span class="room-label">Conference Room B</span>
+                  <div class="sensor-marker moderate sensor-2" data-sensor="AQ-F3-02">68</div>
+                </div>
+
+                <!-- ROOM 3: Executive Suite -->
+                <div class="room room-3">
+                  <span class="room-label">Executive Suite</span>
+                  <div class="sensor-marker good sensor-3" data-sensor="AQ-F3-03">42</div>
+                </div>
+
+                <!-- ROOM 4: Open Workspace -->
+                <div class="room room-4">
+                  <span class="room-label">Open Workspace</span>
+                  <div class="sensor-marker good sensor-4" data-sensor="AQ-F3-04">51</div>
+                </div>
+
+                <!-- ROOM 5: Break Room -->
+                <div class="room room-5">
+                  <span class="room-label">Break Room</span>
+                  <div class="sensor-marker usg sensor-5" data-sensor="AQ-F3-05">125</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LEGEND PANEL -->
+            <div class="legend-panel">
+              <div class="legend-title">AQI Color Legend</div>
+              <div class="legend-items">
+                <div class="legend-item">
+                  <div class="legend-color" style="background: var(--aqi-good);"></div>
+                  <span class="legend-label">Good</span>
+                  <span class="legend-range">0-50</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-color" style="background: var(--aqi-moderate);"></div>
+                  <span class="legend-label">Moderate</span>
+                  <span class="legend-range">51-100</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-color" style="background: var(--aqi-usg);"></div>
+                  <span class="legend-label">USG</span>
+                  <span class="legend-range">101-150</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-color" style="background: var(--aqi-unhealthy);"></div>
+                  <span class="legend-label">Unhealthy</span>
+                  <span class="legend-range">151-200</span>
+                </div>
+              </div>
+
+              <div class="legend-divider"></div>
+
+              <div class="legend-title" style="margin-top: var(--space-md);">Sensor Status</div>
+              <div class="legend-items">
+                <div class="legend-status-item">
+                  <div class="status-indicator" style="background: var(--aqi-good);"></div>
+                  <span>Online & Active</span>
+                </div>
+                <div class="legend-status-item">
+                  <div class="status-indicator" style="background: var(--text-tertiary);"></div>
+                  <span>Offline</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SENSOR DETAILS SIDEBAR -->
+        <div class="sensor-details" id="sensorDetails">
+          <div class="sensor-details-header">
+            <h3 class="sensor-details-title">Sensor Details</h3>
+            <button class="close-btn" onclick="closeSensorDetails()">
+              <span class="material-icons-outlined">close</span>
+            </button>
+          </div>
+
+          <div class="sensor-info-section">
+            <div class="section-title">Identification</div>
+            <div class="sensor-id">AQ-F3-05</div>
+            <div class="sensor-location">Floor 3 - Break Room</div>
+
+            <div class="sensor-status-row">
+              <span class="status-label">Status:</span>
+              <span class="status-value good">Online</span>
+            </div>
+            <div class="sensor-status-row">
+              <span class="status-label">Battery:</span>
+              <span class="status-value moderate">68%</span>
+            </div>
+            <div class="sensor-status-row">
+              <span class="status-label">Last Update:</span>
+              <span class="status-value text-mono">2m ago</span>
+            </div>
+          </div>
+
+          <div class="sensor-info-section">
+            <div class="section-title">Current Readings</div>
+            <div class="readings-grid">
+              <div class="reading-item good">
+                <div class="reading-name">AQI</div>
+                <div class="reading-value">125<span class="reading-unit"></span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">PM2.5</div>
+                <div class="reading-value">42<span class="reading-unit">μg/m³</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">PM10</div>
+                <div class="reading-value">55<span class="reading-unit">μg/m³</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">CO₂</div>
+                <div class="reading-value">920<span class="reading-unit">ppm</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">Temperature</div>
+                <div class="reading-value">23.5<span class="reading-unit">°C</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">Humidity</div>
+                <div class="reading-value">48<span class="reading-unit">%</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">VOC</div>
+                <div class="reading-value">185<span class="reading-unit">ppb</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">CO</div>
+                <div class="reading-value">3.2<span class="reading-unit">ppm</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">H₂S</div>
+                <div class="reading-value">0.08<span class="reading-unit">ppm</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">NH₃</div>
+                <div class="reading-value">1.5<span class="reading-unit">ppm</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">O₂</div>
+                <div class="reading-value">20.8<span class="reading-unit">%</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">O₃</div>
+                <div class="reading-value">38<span class="reading-unit">ppb</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">SO₂</div>
+                <div class="reading-value">9.2<span class="reading-unit">ppb</span></div>
+              </div>
+              <div class="reading-item good">
+                <div class="reading-name">CH₄</div>
+                <div class="reading-value">0.9<span class="reading-unit">ppm</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROOM LIST BOTTOM PANEL -->
+      <div class="room-list-panel collapsed" id="roomListPanel">
+        <div class="room-list-header" onclick="toggleRoomList()">
+          <div class="room-list-title">
+            <span class="material-icons-outlined">table_chart</span>
+            <span>Floor 3 - Room List (5 rooms)</span>
+          </div>
+          <span class="material-icons-outlined collapse-icon">expand_less</span>
+        </div>
+
+        <table class="room-table">
+          <thead>
+            <tr>
+              <th>Room Name</th>
+              <th>Sensors</th>
+              <th>Avg AQI</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr onclick="highlightRoom('room-1')">
+              <td class="room-name-cell">Conference Room A</td>
+              <td class="sensor-count">1</td>
+              <td><span class="aqi-value good">47</span></td>
+              <td><span class="room-status-badge online">Online</span></td>
+            </tr>
+            <tr onclick="highlightRoom('room-2')">
+              <td class="room-name-cell">Conference Room B</td>
+              <td class="sensor-count">1</td>
+              <td><span class="aqi-value moderate">68</span></td>
+              <td><span class="room-status-badge online">Online</span></td>
+            </tr>
+            <tr onclick="highlightRoom('room-3')">
+              <td class="room-name-cell">Executive Suite</td>
+              <td class="sensor-count">1</td>
+              <td><span class="aqi-value good">42</span></td>
+              <td><span class="room-status-badge online">Online</span></td>
+            </tr>
+            <tr onclick="highlightRoom('room-4')">
+              <td class="room-name-cell">Open Workspace</td>
+              <td class="sensor-count">1</td>
+              <td><span class="aqi-value good">51</span></td>
+              <td><span class="room-status-badge online">Online</span></td>
+            </tr>
+            <tr onclick="highlightRoom('room-5')">
+              <td class="room-name-cell">Break Room</td>
+              <td class="sensor-count">1</td>
+              <td><span class="aqi-value good">125</span></td>
+              <td><span class="room-status-badge online">Online</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Sensor marker click interaction
+    document.querySelectorAll('.sensor-marker').forEach(marker => {
+      marker.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const sensorDetails = document.getElementById('sensorDetails');
+        sensorDetails.classList.add('open');
+
+        // Update sensor details based on clicked marker
+        const sensorId = this.getAttribute('data-sensor');
+        const aqiValue = this.textContent;
+
+        // This would normally fetch real data - for wireframe, we'll just update the ID
+        document.querySelector('.sensor-id').textContent = sensorId;
+
+        console.log('Opened sensor details for:', sensorId);
+      });
+    });
+
+    // Close sensor details
+    function closeSensorDetails() {
+      document.getElementById('sensorDetails').classList.remove('open');
+    }
+
+    // Toggle room list panel
+    function toggleRoomList() {
+      const panel = document.getElementById('roomListPanel');
+      panel.classList.toggle('collapsed');
+    }
+
+    // Highlight room in 3D view when clicked in table
+    function highlightRoom(roomClass) {
+      // Remove previous highlights
+      document.querySelectorAll('.room').forEach(room => {
+        room.classList.remove('highlighted');
+      });
+
+      // Add highlight to selected room
+      const room = document.querySelector('.' + roomClass);
+      if (room) {
+        room.classList.add('highlighted');
+        room.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // Floor selector interaction
+    document.querySelectorAll('.floor-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.floor-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+
+        const floorName = this.querySelector('span').textContent;
+        console.log('Switched to:', floorName);
+      });
+    });
+
+    // View control buttons
+    document.querySelectorAll('.control-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const title = this.getAttribute('title');
+        console.log('Control clicked:', title);
+
+        // Add visual feedback
+        this.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          this.style.transform = 'scale(1)';
+        }, 100);
+      });
+    });
+
+    // Room hover effect
+    document.querySelectorAll('.room').forEach(room => {
+      room.addEventListener('mouseenter', function() {
+        const label = this.querySelector('.room-label');
+        label.style.color = 'var(--accent-primary)';
+      });
+
+      room.addEventListener('mouseleave', function() {
+        if (!this.classList.contains('highlighted')) {
+          const label = this.querySelector('.room-label');
+          label.style.color = 'var(--text-secondary)';
+        }
+      });
+    });
+
+    // Close sensor details when clicking outside
+    document.querySelector('.viewport-3d').addEventListener('click', function(e) {
+      if (e.target === this || e.target.classList.contains('floor-plan-placeholder')) {
+        closeSensorDetails();
+      }
+    });
+  </script>
+</body>
+</html>

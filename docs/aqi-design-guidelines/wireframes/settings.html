@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - AirMonitor Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <style>
+    /* === DESIGN SYSTEM TOKENS === */
+    :root {
+      /* AQI Colors */
+      --aqi-good: #00E400;
+      --aqi-moderate: #FFFF00;
+      --aqi-usg: #FF7E00;
+      --aqi-unhealthy: #FF0000;
+      --aqi-very-unhealthy: #8F3F97;
+      --aqi-hazardous: #7E0023;
+
+      /* Backgrounds */
+      --bg-primary: #0A0E14;
+      --bg-secondary: #1A1F2E;
+      --bg-tertiary: #242B3D;
+      --bg-hover: #2E3548;
+
+      /* Borders */
+      --border-primary: #3D4556;
+      --border-secondary: #4E5566;
+      --border-accent: #5E6576;
+
+      /* Text */
+      --text-primary: #E8EAED;
+      --text-secondary: #A8AAAD;
+      --text-tertiary: #6C6E71;
+      --text-inverse: #0A0E14;
+
+      /* Accents */
+      --accent-primary: #00BCD4;
+      --accent-info: #2196F3;
+      --accent-success: #00E400;
+      --accent-warning: #FF7E00;
+      --accent-error: #FF0000;
+
+      /* Typography */
+      --font-primary: 'Space Grotesk', 'Arial', sans-serif;
+      --font-mono: 'Roboto Mono', 'Courier New', monospace;
+
+      /* Spacing */
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --space-2xl: 32px;
+      --space-3xl: 48px;
+      --space-4xl: 64px;
+
+      /* Animations */
+      --duration-fast: 150ms;
+      --duration-normal: 250ms;
+      --duration-slow: 400ms;
+      --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    /* === RESET & BASE === */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* === LAYOUT === */
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* === SIDEBAR === */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-primary);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-xl);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-3xl);
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-primary);
+      clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+      position: relative;
+    }
+
+    .logo-mark::before {
+      content: '';
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      height: 4px;
+      background: var(--aqi-good);
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      margin-bottom: var(--space-3xl);
+    }
+
+    .nav-item {
+      margin-bottom: var(--space-sm);
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 0;
+      transition: background var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background: var(--bg-tertiary);
+      color: var(--accent-primary);
+      border-left: 4px solid var(--accent-primary);
+      padding-left: calc(var(--space-lg) - 4px);
+    }
+
+    .nav-link .material-icons-outlined {
+      font-size: 24px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: var(--space-xl);
+      border-top: 1px solid var(--border-primary);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      cursor: pointer;
+      transition: background var(--duration-fast) var(--ease-out);
+    }
+
+    .user-profile:hover {
+      background: var(--bg-hover);
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .user-role {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* === HEADER === */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-primary);
+      padding: var(--space-lg) var(--space-2xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.25px;
+    }
+
+    .building-selector {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .building-dropdown {
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .building-dropdown:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .icon-btn .material-icons-outlined {
+      font-size: 24px;
+    }
+
+    .badge {
+      position: relative;
+    }
+
+    .badge::after {
+      content: '3';
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 16px;
+      height: 16px;
+      background: var(--accent-error);
+      color: var(--text-primary);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* === SETTINGS CONTENT === */
+    .settings-content {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      background: var(--bg-primary);
+    }
+
+    .settings-nav {
+      width: 240px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-primary);
+      padding: var(--space-xl);
+    }
+
+    .settings-nav-title {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-lg);
+    }
+
+    .settings-nav-list {
+      list-style: none;
+    }
+
+    .settings-nav-item {
+      margin-bottom: var(--space-xs);
+    }
+
+    .settings-nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out);
+      cursor: pointer;
+    }
+
+    .settings-nav-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .settings-nav-link.active {
+      background: var(--bg-tertiary);
+      color: var(--accent-primary);
+      border-left: 4px solid var(--accent-primary);
+      padding-left: calc(var(--space-lg) - 4px);
+    }
+
+    .settings-nav-link .material-icons-outlined {
+      font-size: 20px;
+    }
+
+    .settings-panel {
+      flex: 1;
+      padding: var(--space-3xl);
+      max-width: 1200px;
+      position: relative;
+    }
+
+    .settings-section {
+      display: none;
+    }
+
+    .settings-section.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+
+    .section-description {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-2xl);
+    }
+
+    /* === FORM ELEMENTS === */
+    .form-group {
+      margin-bottom: var(--space-2xl);
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: var(--space-sm);
+      color: var(--text-primary);
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-md) var(--space-lg);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .form-input:hover {
+      border-color: var(--border-accent);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .form-input:read-only {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .form-input[type="number"] {
+      width: 200px;
+    }
+
+    .form-select {
+      width: 100%;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-md) var(--space-lg);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .form-select:hover {
+      border-color: var(--border-accent);
+    }
+
+    .form-select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+    }
+
+    /* === TOGGLE SWITCH === */
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-lg);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      margin-bottom: var(--space-md);
+    }
+
+    .toggle-info {
+      flex: 1;
+    }
+
+    .toggle-label {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: var(--space-xs);
+    }
+
+    .toggle-description {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 24px;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      cursor: pointer;
+      transition: background var(--duration-fast) var(--ease-out);
+    }
+
+    .toggle-switch.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .toggle-switch::before {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      background: var(--text-primary);
+      transition: transform var(--duration-fast) var(--ease-out);
+    }
+
+    .toggle-switch.active::before {
+      transform: translateX(24px);
+    }
+
+    /* === CHECKBOX === */
+    .checkbox-group {
+      margin-bottom: var(--space-lg);
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      cursor: pointer;
+      transition: background var(--duration-fast) var(--ease-out);
+    }
+
+    .checkbox-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .checkbox {
+      width: 20px;
+      height: 20px;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      position: relative;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .checkbox.checked {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .checkbox.checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--text-inverse);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .checkbox-label {
+      font-size: 14px;
+    }
+
+    /* === BUTTONS === */
+    .btn {
+      padding: var(--space-md) var(--space-xl);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all var(--duration-fast) var(--ease-out);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+    }
+
+    .btn-primary:hover {
+      background: #00ACC4;
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 2px solid var(--border-secondary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-accent);
+    }
+
+    .btn-danger {
+      background: var(--accent-error);
+      color: var(--text-primary);
+    }
+
+    .btn-danger:hover {
+      background: #CC0000;
+    }
+
+    .btn-small {
+      padding: var(--space-sm) var(--space-lg);
+      font-size: 12px;
+    }
+
+    /* === PROFILE SECTION === */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xl);
+      padding: var(--space-xl);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 32px;
+    }
+
+    .profile-details {
+      flex: 1;
+    }
+
+    .profile-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+
+    .profile-email {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* === TABLE === */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: var(--space-lg);
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      border-bottom: 2px solid var(--border-primary);
+    }
+
+    .data-table td {
+      padding: var(--space-lg);
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .data-table tr:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .color-preview {
+      width: 40px;
+      height: 24px;
+      display: inline-block;
+      border: 1px solid var(--border-primary);
+    }
+
+    /* === FLOOR LIST === */
+    .floor-list {
+      list-style: none;
+      margin-bottom: var(--space-lg);
+    }
+
+    .floor-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .floor-number {
+      width: 40px;
+      height: 40px;
+      background: var(--bg-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .floor-input {
+      flex: 1;
+    }
+
+    /* === FILE UPLOAD === */
+    .file-upload {
+      padding: var(--space-3xl);
+      background: var(--bg-secondary);
+      border: 2px dashed var(--border-secondary);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .file-upload:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .file-upload-icon {
+      font-size: 48px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-md);
+    }
+
+    .file-upload-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* === FIXED FOOTER === */
+    .settings-footer {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: var(--space-lg) var(--space-3xl);
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-primary);
+      display: flex;
+      gap: var(--space-md);
+      justify-content: flex-end;
+    }
+
+    /* === TIME INPUT === */
+    .time-range {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .time-range input[type="time"] {
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-md) var(--space-lg);
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    /* === SCROLLBAR === */
+    .settings-content::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .settings-content::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    .settings-content::-webkit-scrollbar-thumb {
+      background: var(--border-primary);
+    }
+
+    .settings-content::-webkit-scrollbar-thumb:hover {
+      background: var(--border-accent);
+    }
+
+    .settings-panel::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .settings-panel::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    .settings-panel::-webkit-scrollbar-thumb {
+      background: var(--border-primary);
+    }
+
+    .settings-panel::-webkit-scrollbar-thumb:hover {
+      background: var(--border-accent);
+    }
+
+    /* === BADGE === */
+    .role-badge {
+      display: inline-block;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .role-badge.admin {
+      background: rgba(255, 0, 0, 0.2);
+      color: var(--accent-error);
+    }
+
+    .role-badge.manager {
+      background: rgba(0, 188, 212, 0.2);
+      color: var(--accent-primary);
+    }
+
+    .role-badge.viewer {
+      background: rgba(168, 170, 173, 0.2);
+      color: var(--text-secondary);
+    }
+
+    /* === INFO BOX === */
+    .info-box {
+      padding: var(--space-lg);
+      background: rgba(33, 150, 243, 0.1);
+      border-left: 4px solid var(--accent-info);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .info-box-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: var(--space-xs);
+    }
+
+    .info-box-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-mark"></div>
+        <div class="logo-text">AirMonitor</div>
+      </div>
+
+      <nav>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="index.html" class="nav-link">
+              <span class="material-icons-outlined">dashboard</span>
+              Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="historical.html" class="nav-link">
+              <span class="material-icons-outlined">timeline</span>
+              Historical
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="3d-map.html" class="nav-link">
+              <span class="material-icons-outlined">view_in_ar</span>
+              3D Floor Map
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="devices.html" class="nav-link">
+              <span class="material-icons-outlined">sensors</span>
+              Devices
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="settings.html" class="nav-link active">
+              <span class="material-icons-outlined">settings</span>
+              Settings
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">JD</div>
+          <div class="user-info">
+            <div class="user-name">John Doe</div>
+            <div class="user-role">Building Manager</div>
+          </div>
+          <span class="material-icons-outlined">expand_more</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- HEADER -->
+      <header class="header">
+        <div class="header-left">
+          <h1 class="page-title">Settings</h1>
+          <div class="building-selector">
+            <span class="material-icons-outlined" style="font-size: 20px;">domain</span>
+            <select class="building-dropdown">
+              <option>Tech Plaza Building A</option>
+              <option>Tech Plaza Building B</option>
+              <option>Office Complex Downtown</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <button class="icon-btn badge">
+            <span class="material-icons-outlined">notifications</span>
+          </button>
+          <button class="icon-btn">
+            <span class="material-icons-outlined">help_outline</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- SETTINGS CONTENT -->
+      <div class="settings-content">
+        <!-- SETTINGS NAVIGATION -->
+        <nav class="settings-nav">
+          <div class="settings-nav-title">Settings</div>
+          <ul class="settings-nav-list">
+            <li class="settings-nav-item">
+              <div class="settings-nav-link active" data-section="profile">
+                <span class="material-icons-outlined">person</span>
+                Profile
+              </div>
+            </li>
+            <li class="settings-nav-item">
+              <div class="settings-nav-link" data-section="notifications">
+                <span class="material-icons-outlined">notifications</span>
+                Notifications
+              </div>
+            </li>
+            <li class="settings-nav-item">
+              <div class="settings-nav-link" data-section="thresholds">
+                <span class="material-icons-outlined">tune</span>
+                Thresholds
+              </div>
+            </li>
+            <li class="settings-nav-item">
+              <div class="settings-nav-link" data-section="building">
+                <span class="material-icons-outlined">domain</span>
+                Building Info
+              </div>
+            </li>
+            <li class="settings-nav-item">
+              <div class="settings-nav-link" data-section="users">
+                <span class="material-icons-outlined">group</span>
+                Users & Permissions
+              </div>
+            </li>
+            <li class="settings-nav-item">
+              <div class="settings-nav-link" data-section="system">
+                <span class="material-icons-outlined">settings</span>
+                System
+              </div>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- SETTINGS PANEL -->
+        <div class="settings-panel">
+          <!-- PROFILE TAB -->
+          <section class="settings-section active" id="profile-section">
+            <h2 class="section-title">Profile Settings</h2>
+            <p class="section-description">Manage your account information and security</p>
+
+            <div class="profile-header">
+              <div class="profile-avatar">JD</div>
+              <div class="profile-details">
+                <div class="profile-name">John Doe</div>
+                <div class="profile-email">john.doe@techplaza.com</div>
+              </div>
+              <button class="btn btn-secondary btn-small">
+                <span class="material-icons-outlined" style="font-size: 16px;">photo_camera</span>
+                Change Avatar
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-input" value="John Doe" readonly>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-input" value="john.doe@techplaza.com" readonly>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Role</label>
+              <input type="text" class="form-input" value="Building Manager" readonly>
+            </div>
+
+            <div class="form-group">
+              <button class="btn btn-primary">
+                <span class="material-icons-outlined" style="font-size: 18px;">lock</span>
+                Change Password
+              </button>
+            </div>
+
+            <div class="form-group">
+              <button class="btn btn-danger">
+                <span class="material-icons-outlined" style="font-size: 18px;">logout</span>
+                Logout
+              </button>
+            </div>
+          </section>
+
+          <!-- NOTIFICATIONS TAB -->
+          <section class="settings-section" id="notifications-section">
+            <h2 class="section-title">Notification Settings</h2>
+            <p class="section-description">Configure how you receive alerts and updates</p>
+
+            <div class="form-group">
+              <div class="toggle-group">
+                <div class="toggle-info">
+                  <div class="toggle-label">Email Notifications</div>
+                  <div class="toggle-description">Receive alerts and updates via email</div>
+                </div>
+                <div class="toggle-switch active" data-toggle="email"></div>
+              </div>
+
+              <div class="toggle-group">
+                <div class="toggle-info">
+                  <div class="toggle-label">SMS Notifications</div>
+                  <div class="toggle-description">Receive critical alerts via SMS</div>
+                </div>
+                <div class="toggle-switch" data-toggle="sms"></div>
+              </div>
+
+              <div id="sms-input" style="display: none; margin-top: var(--space-md);">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-input" placeholder="+1 (555) 123-4567">
+              </div>
+
+              <div class="toggle-group">
+                <div class="toggle-info">
+                  <div class="toggle-label">Push Notifications</div>
+                  <div class="toggle-description">Receive browser push notifications</div>
+                </div>
+                <div class="toggle-switch active" data-toggle="push"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Alert Types</label>
+              <div class="checkbox-group">
+                <div class="checkbox-item">
+                  <div class="checkbox checked" data-checkbox="critical"></div>
+                  <div class="checkbox-label">Critical Alerts (AQI > 200)</div>
+                </div>
+                <div class="checkbox-item">
+                  <div class="checkbox checked" data-checkbox="warnings"></div>
+                  <div class="checkbox-label">Warnings (AQI 101-200)</div>
+                </div>
+                <div class="checkbox-item">
+                  <div class="checkbox checked" data-checkbox="info"></div>
+                  <div class="checkbox-label">Informational (AQI changes)</div>
+                </div>
+                <div class="checkbox-item">
+                  <div class="checkbox" data-checkbox="system"></div>
+                  <div class="checkbox-label">System Notifications</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Quiet Hours</label>
+              <div class="time-range">
+                <input type="time" value="22:00">
+                <span style="color: var(--text-secondary);">to</span>
+                <input type="time" value="07:00">
+              </div>
+              <p style="font-size: 12px; color: var(--text-secondary); margin-top: var(--space-sm);">
+                No notifications will be sent during quiet hours except critical alerts
+              </p>
+            </div>
+          </section>
+
+          <!-- THRESHOLDS TAB -->
+          <section class="settings-section" id="thresholds-section">
+            <h2 class="section-title">AQI Thresholds</h2>
+            <p class="section-description">Configure alert thresholds for air quality parameters</p>
+
+            <div class="form-group">
+              <label class="form-label">Threshold Presets</label>
+              <select class="form-select" style="max-width: 300px;">
+                <option selected>EPA Standard (Default)</option>
+                <option>WHO Guidelines</option>
+                <option>Sensitive Groups</option>
+                <option>Custom</option>
+              </select>
+            </div>
+
+            <div class="info-box">
+              <div class="info-box-title">About AQI Thresholds</div>
+              <div class="info-box-text">
+                These thresholds determine when alerts are triggered. Values are based on EPA Air Quality Index standards.
+              </div>
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Level</th>
+                  <th>Range</th>
+                  <th>Color</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight: 500;">Good</td>
+                  <td>0 - 50</td>
+                  <td><span class="color-preview" style="background: var(--aqi-good);"></span></td>
+                  <td style="color: var(--text-secondary); font-size: 12px;">Air quality is satisfactory</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500;">Moderate</td>
+                  <td>51 - 100</td>
+                  <td><span class="color-preview" style="background: var(--aqi-moderate);"></span></td>
+                  <td style="color: var(--text-secondary); font-size: 12px;">Acceptable for most individuals</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500;">Unhealthy for Sensitive Groups</td>
+                  <td>101 - 150</td>
+                  <td><span class="color-preview" style="background: var(--aqi-usg);"></span></td>
+                  <td style="color: var(--text-secondary); font-size: 12px;">Sensitive groups may experience effects</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500;">Unhealthy</td>
+                  <td>151 - 200</td>
+                  <td><span class="color-preview" style="background: var(--aqi-unhealthy);"></span></td>
+                  <td style="color: var(--text-secondary); font-size: 12px;">Everyone may experience health effects</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500;">Very Unhealthy</td>
+                  <td>201 - 300</td>
+                  <td><span class="color-preview" style="background: var(--aqi-very-unhealthy);"></span></td>
+                  <td style="color: var(--text-secondary); font-size: 12px;">Health alert: serious effects</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500;">Hazardous</td>
+                  <td>301 - 500</td>
+                  <td><span class="color-preview" style="background: var(--aqi-hazardous);"></span></td>
+                  <td style="color: var(--text-secondary); font-size: 12px;">Emergency conditions</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="margin-top: var(--space-xl);">
+              <button class="btn btn-secondary">
+                <span class="material-icons-outlined" style="font-size: 18px;">restart_alt</span>
+                Reset to Defaults
+              </button>
+            </div>
+          </section>
+
+          <!-- BUILDING INFO TAB -->
+          <section class="settings-section" id="building-section">
+            <h2 class="section-title">Building Information</h2>
+            <p class="section-description">Manage building details and floor configuration</p>
+
+            <div class="form-group">
+              <label class="form-label">Building Name</label>
+              <input type="text" class="form-input" value="Tech Plaza Building A">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <input type="text" class="form-input" value="123 Innovation Drive, San Francisco, CA 94105">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Total Floors</label>
+              <input type="number" class="form-input" value="8" min="1">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Floor Names</label>
+              <ul class="floor-list">
+                <li class="floor-item">
+                  <div class="floor-number">1</div>
+                  <input type="text" class="form-input floor-input" value="Ground Floor - Lobby">
+                </li>
+                <li class="floor-item">
+                  <div class="floor-number">2</div>
+                  <input type="text" class="form-input floor-input" value="2nd Floor - Open Workspace">
+                </li>
+                <li class="floor-item">
+                  <div class="floor-number">3</div>
+                  <input type="text" class="form-input floor-input" value="3rd Floor - Conference Rooms">
+                </li>
+                <li class="floor-item">
+                  <div class="floor-number">4</div>
+                  <input type="text" class="form-input floor-input" value="4th Floor - Executive Suite">
+                </li>
+                <li class="floor-item">
+                  <div class="floor-number">5</div>
+                  <input type="text" class="form-input floor-input" value="5th Floor - R&D Labs">
+                </li>
+                <li class="floor-item">
+                  <div class="floor-number">6</div>
+                  <input type="text" class="form-input floor-input" value="6th Floor - IT Department">
+                </li>
+                <li class="floor-item">
+                  <div class="floor-number">7</div>
+                  <input type="text" class="form-input floor-input" value="7th Floor - Admin Offices">
+                </li>
+                <li class="floor-item">
+                  <div class="floor-number">8</div>
+                  <input type="text" class="form-input floor-input" value="8th Floor - Rooftop Lounge">
+                </li>
+              </ul>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Building Image</label>
+              <div class="file-upload">
+                <div class="file-upload-icon">
+                  <span class="material-icons-outlined" style="font-size: 48px;">cloud_upload</span>
+                </div>
+                <div class="file-upload-text">
+                  Click to upload or drag and drop<br>
+                  <span style="font-size: 12px;">PNG, JPG up to 5MB</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- USERS & PERMISSIONS TAB -->
+          <section class="settings-section" id="users-section">
+            <h2 class="section-title">Users & Permissions</h2>
+            <p class="section-description">Manage user access and roles</p>
+
+            <div style="margin-bottom: var(--space-xl);">
+              <button class="btn btn-primary">
+                <span class="material-icons-outlined" style="font-size: 18px;">person_add</span>
+                Add User
+              </button>
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight: 500;">John Doe</td>
+                  <td style="color: var(--text-secondary);">john.doe@techplaza.com</td>
+                  <td><span class="role-badge admin">Admin</span></td>
+                  <td>
+                    <button class="btn btn-secondary btn-small">
+                      <span class="material-icons-outlined" style="font-size: 16px;">edit</span>
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500;">Sarah Johnson</td>
+                  <td style="color: var(--text-secondary);">sarah.j@techplaza.com</td>
+                  <td><span class="role-badge manager">Manager</span></td>
+                  <td>
+                    <button class="btn btn-secondary btn-small" style="margin-right: var(--space-sm);">
+                      <span class="material-icons-outlined" style="font-size: 16px;">edit</span>
+                    </button>
+                    <button class="btn btn-danger btn-small">
+                      <span class="material-icons-outlined" style="font-size: 16px;">delete</span>
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500;">Mike Chen</td>
+                  <td style="color: var(--text-secondary);">mike.chen@techplaza.com</td>
+                  <td><span class="role-badge viewer">Viewer</span></td>
+                  <td>
+                    <button class="btn btn-secondary btn-small" style="margin-right: var(--space-sm);">
+                      <span class="material-icons-outlined" style="font-size: 16px;">edit</span>
+                    </button>
+                    <button class="btn btn-danger btn-small">
+                      <span class="material-icons-outlined" style="font-size: 16px;">delete</span>
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500;">Emily Rodriguez</td>
+                  <td style="color: var(--text-secondary);">emily.r@techplaza.com</td>
+                  <td><span class="role-badge viewer">Viewer</span></td>
+                  <td>
+                    <button class="btn btn-secondary btn-small" style="margin-right: var(--space-sm);">
+                      <span class="material-icons-outlined" style="font-size: 16px;">edit</span>
+                    </button>
+                    <button class="btn btn-danger btn-small">
+                      <span class="material-icons-outlined" style="font-size: 16px;">delete</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="info-box" style="margin-top: var(--space-xl);">
+              <div class="info-box-title">Role Descriptions</div>
+              <div class="info-box-text">
+                <strong>Admin:</strong> Full access to all features and settings<br>
+                <strong>Manager:</strong> Can view data, manage devices, and configure alerts<br>
+                <strong>Viewer:</strong> Read-only access to dashboards and reports
+              </div>
+            </div>
+          </section>
+
+          <!-- SYSTEM TAB -->
+          <section class="settings-section" id="system-section">
+            <h2 class="section-title">System Settings</h2>
+            <p class="section-description">Configure system preferences and data management</p>
+
+            <div class="form-group">
+              <label class="form-label">Data Refresh Rate</label>
+              <select class="form-select" style="max-width: 300px;">
+                <option>1 second</option>
+                <option selected>5 seconds</option>
+                <option>10 seconds</option>
+                <option>30 seconds</option>
+                <option>1 minute</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Auto-Logout Time</label>
+              <select class="form-select" style="max-width: 300px;">
+                <option>15 minutes</option>
+                <option selected>30 minutes</option>
+                <option>1 hour</option>
+                <option>2 hours</option>
+                <option>Never</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Language</label>
+              <select class="form-select" style="max-width: 300px;">
+                <option selected>English (US)</option>
+                <option>English (UK)</option>
+                <option>Tiếng Việt</option>
+                <option>中文</option>
+                <option>日本語</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Timezone</label>
+              <select class="form-select" style="max-width: 300px;">
+                <option>UTC-8 (PST)</option>
+                <option selected>UTC-7 (PDT)</option>
+                <option>UTC-5 (EST)</option>
+                <option>UTC+0 (GMT)</option>
+                <option>UTC+7 (ICT)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Data Management</label>
+              <div style="display: flex; gap: var(--space-md);">
+                <button class="btn btn-secondary">
+                  <span class="material-icons-outlined" style="font-size: 18px;">download</span>
+                  Export All Data
+                </button>
+                <button class="btn btn-secondary">
+                  <span class="material-icons-outlined" style="font-size: 18px;">delete_sweep</span>
+                  Clear Cache
+                </button>
+              </div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-box-title">About AirMonitor System</div>
+              <div class="info-box-text">
+                <strong>Version:</strong> 2.4.1<br>
+                <strong>Last Updated:</strong> February 15, 2026<br>
+                <strong>API Version:</strong> v3.2<br>
+                <strong>License:</strong> Enterprise License (Active)
+              </div>
+            </div>
+          </section>
+
+          <!-- FIXED FOOTER -->
+          <div class="settings-footer">
+            <button class="btn btn-secondary">
+              Cancel
+            </button>
+            <button class="btn btn-primary">
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Tab switching
+    const navLinks = document.querySelectorAll('.settings-nav-link');
+    const sections = document.querySelectorAll('.settings-section');
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        // Remove active class from all links and sections
+        navLinks.forEach(l => l.classList.remove('active'));
+        sections.forEach(s => s.classList.remove('active'));
+
+        // Add active class to clicked link
+        link.classList.add('active');
+
+        // Show corresponding section
+        const sectionId = link.getAttribute('data-section') + '-section';
+        document.getElementById(sectionId).classList.add('active');
+
+        // Scroll to top of panel
+        document.querySelector('.settings-panel').scrollTop = 0;
+      });
+    });
+
+    // Toggle switch interaction
+    const toggles = document.querySelectorAll('.toggle-switch');
+    toggles.forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        toggle.classList.toggle('active');
+
+        // Show/hide SMS input when SMS toggle is clicked
+        if (toggle.getAttribute('data-toggle') === 'sms') {
+          const smsInput = document.getElementById('sms-input');
+          smsInput.style.display = toggle.classList.contains('active') ? 'block' : 'none';
+        }
+      });
+    });
+
+    // Checkbox interaction
+    const checkboxes = document.querySelectorAll('.checkbox');
+    checkboxes.forEach(checkbox => {
+      checkbox.addEventListener('click', () => {
+        checkbox.classList.toggle('checked');
+      });
+    });
+
+    // File upload click
+    const fileUpload = document.querySelector('.file-upload');
+    fileUpload.addEventListener('click', () => {
+      alert('File upload dialog would open here');
+    });
+
+    // Save button
+    document.querySelector('.settings-footer .btn-primary').addEventListener('click', () => {
+      alert('Settings saved successfully!');
+    });
+
+    // Cancel button
+    document.querySelector('.settings-footer .btn-secondary').addEventListener('click', () => {
+      if (confirm('Discard all changes?')) {
+        location.reload();
+      }
+    });
+  </script>
+</body>
+</html>

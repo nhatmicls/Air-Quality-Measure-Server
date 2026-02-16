@@ -1,0 +1,67 @@
+.data-display {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.data-display__label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.data-display__value-container {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-2);
+}
+
+.data-display__value {
+  font-family: var(--font-data);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.data-display__unit {
+  font-size: 0.7em;
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+/* Size Variants */
+.data-display--xs .data-display__value {
+  font-size: var(--text-sm);
+}
+
+.data-display--sm .data-display__value {
+  font-size: var(--text-base);
+}
+
+.data-display--md .data-display__value {
+  font-size: var(--text-xl);
+}
+
+.data-display--lg .data-display__value {
+  font-size: var(--text-3xl);
+}
+
+/* Trend Indicator */
+.data-display__trend {
+  font-size: 0.8em;
+  font-weight: 700;
+  margin-left: var(--spacing-1);
+}
+
+.data-display__trend--up {
+  color: var(--accent-danger);
+}
+
+.data-display__trend--down {
+  color: var(--accent-secondary);
+}
+
+.data-display__trend--stable {
+  color: var(--text-tertiary);
+}

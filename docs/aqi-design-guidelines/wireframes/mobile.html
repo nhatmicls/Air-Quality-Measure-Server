@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AirMonitor Dashboard - Mobile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <style>
+    /* === DESIGN TOKENS === */
+    :root {
+      --aqi-good: #00E400;
+      --aqi-moderate: #FFFF00;
+      --aqi-usg: #FF7E00;
+      --aqi-unhealthy: #FF0000;
+      --bg-primary: #0A0E14;
+      --bg-secondary: #1A1F2E;
+      --bg-tertiary: #242B3D;
+      --bg-hover: #2E3548;
+      --border-primary: #3D4556;
+      --border-secondary: #4E5566;
+      --text-primary: #E8EAED;
+      --text-secondary: #A8AAAD;
+      --text-tertiary: #6C6E71;
+      --text-inverse: #0A0E14;
+      --accent-primary: #00BCD4;
+      --accent-error: #FF0000;
+      --font-primary: 'Space Grotesk', sans-serif;
+      --font-mono: 'Roboto Mono', monospace;
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --duration-fast: 150ms;
+      --duration-normal: 250ms;
+      --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* === MOBILE HEADER === */
+    .mobile-header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-primary);
+      padding: var(--space-lg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-md);
+    }
+
+    .hamburger {
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-mobile {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge::after {
+      content: '3';
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 16px;
+      height: 16px;
+      background: var(--accent-error);
+      color: var(--text-primary);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .building-selector-mobile {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-secondary);
+    }
+
+    .building-selector-mobile select {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-primary);
+      font-size: 14px;
+    }
+
+    /* === ALERT BANNER === */
+    .alert-banner {
+      background: rgba(255, 126, 0, 0.1);
+      border-left: 4px solid var(--aqi-usg);
+      padding: var(--space-lg);
+      display: flex;
+      gap: var(--space-md);
+    }
+
+    .alert-icon {
+      color: var(--aqi-usg);
+      flex-shrink: 0;
+    }
+
+    .alert-content {
+      flex: 1;
+    }
+
+    .alert-title {
+      font-weight: 500;
+      font-size: 14px;
+      margin-bottom: var(--space-xs);
+    }
+
+    .alert-message {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .alert-close {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 0;
+    }
+
+    /* === CONTENT === */
+    .mobile-content {
+      padding: var(--space-lg);
+    }
+
+    /* === HERO GAUGE MOBILE === */
+    .hero-gauge-mobile {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-top: 4px solid var(--aqi-good);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-lg);
+      text-align: center;
+    }
+
+    .gauge-container-mobile {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto var(--space-lg);
+      position: relative;
+    }
+
+    .gauge-svg {
+      transform: rotate(-135deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: var(--bg-tertiary);
+      stroke-width: 16;
+    }
+
+    .gauge-progress {
+      fill: none;
+      stroke-width: 16;
+      stroke-linecap: square;
+    }
+
+    .gauge-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .gauge-value {
+      font-family: var(--font-mono);
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--aqi-good);
+      line-height: 1;
+    }
+
+    .gauge-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: var(--space-xs);
+    }
+
+    .gauge-status {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--aqi-good);
+      margin-bottom: var(--space-lg);
+    }
+
+    .gauge-meta {
+      display: flex;
+      justify-content: space-around;
+      padding-top: var(--space-lg);
+      border-top: 1px solid var(--border-primary);
+    }
+
+    .meta-item {
+      text-align: center;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .meta-value {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* === SECTION HEADER === */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    .section-link {
+      font-size: 12px;
+      color: var(--accent-primary);
+      text-decoration: none;
+    }
+
+    /* === PARAMETER CARDS === */
+    .params-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+
+    .param-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-top: 3px solid transparent;
+      padding: var(--space-lg);
+    }
+
+    .param-card.status-good { border-top-color: var(--aqi-good); }
+    .param-card.status-moderate { border-top-color: var(--aqi-moderate); }
+    .param-card.status-usg { border-top-color: var(--aqi-usg); }
+
+    .param-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .param-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+
+    .param-icon .material-icons-outlined {
+      font-size: 20px;
+    }
+
+    .param-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .param-value {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: var(--space-xs);
+    }
+
+    .param-unit {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-left: var(--space-xs);
+    }
+
+    .param-trend {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .trend-icon {
+      font-size: 14px;
+    }
+
+    .trend-up { color: var(--accent-error); }
+    .trend-down { color: var(--aqi-good); }
+
+    /* === QUICK STATS === */
+    .quick-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-left: 3px solid var(--accent-primary);
+      padding: var(--space-lg);
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .text-success { color: var(--aqi-good); }
+    .text-warning { color: var(--aqi-usg); }
+
+    /* === CHART CARD === */
+    .chart-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+
+    .chart-tabs {
+      display: flex;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chart-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chart-tab {
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chart-tab.active {
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      border-color: var(--accent-primary);
+    }
+
+    .chart-placeholder {
+      height: 180px;
+      background: var(--bg-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--border-primary) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-primary) 1px, transparent 1px);
+      background-size: 30px 20px;
+      opacity: 0.3;
+    }
+
+    .chart-line {
+      position: absolute;
+      bottom: 40px;
+      left: 20px;
+      right: 20px;
+      height: 2px;
+      background: linear-gradient(to right,
+        var(--aqi-good) 0%,
+        var(--aqi-good) 40%,
+        var(--aqi-moderate) 70%,
+        var(--aqi-good) 100%);
+    }
+
+    /* === DEVICE LIST === */
+    .device-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+
+    .device-list {
+      list-style: none;
+    }
+
+    .device-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-lg) 0;
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .device-item:last-child {
+      border-bottom: none;
+    }
+
+    .device-status {
+      width: 8px;
+      height: 8px;
+      background: var(--aqi-good);
+      flex-shrink: 0;
+    }
+
+    .device-status.offline {
+      background: var(--text-tertiary);
+    }
+
+    .device-info {
+      flex: 1;
+    }
+
+    .device-name {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: var(--space-xs);
+    }
+
+    .device-location {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .device-battery {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* === BOTTOM NAVIGATION === */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-primary);
+      display: flex;
+      padding: var(--space-sm) 0;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    .nav-item.active {
+      color: var(--accent-primary);
+    }
+
+    .nav-item .material-icons-outlined {
+      font-size: 24px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    /* === DRAWER MENU === */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 20, 0.8);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--duration-normal) var(--ease-out);
+    }
+
+    .drawer-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-primary);
+      transform: translateX(-100%);
+      transition: transform var(--duration-normal) var(--ease-out);
+      z-index: 201;
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-xl);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-3xl);
+      padding-bottom: var(--space-xl);
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .drawer-logo {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .drawer-close {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .drawer-menu {
+      list-style: none;
+      margin-bottom: var(--space-3xl);
+    }
+
+    .drawer-item {
+      margin-bottom: var(--space-sm);
+    }
+
+    .drawer-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .drawer-link:hover,
+    .drawer-link.active {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .drawer-footer {
+      margin-top: auto;
+      padding-top: var(--space-xl);
+      border-top: 1px solid var(--border-primary);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .user-role {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* === SPACING FOR BOTTOM NAV === */
+    .mobile-content {
+      padding-bottom: 80px;
+    }
+  </style>
+</head>
+<body>
+  <!-- DRAWER OVERLAY -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+
+  <!-- DRAWER MENU -->
+  <nav class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="drawer-logo">AirMonitor</div>
+      <button class="drawer-close" id="drawerClose">
+        <span class="material-icons-outlined">close</span>
+      </button>
+    </div>
+
+    <ul class="drawer-menu">
+      <li class="drawer-item">
+        <a href="mobile.html" class="drawer-link active">
+          <span class="material-icons-outlined">dashboard</span>
+          Dashboard
+        </a>
+      </li>
+      <li class="drawer-item">
+        <a href="historical.html" class="drawer-link">
+          <span class="material-icons-outlined">timeline</span>
+          Historical
+        </a>
+      </li>
+      <li class="drawer-item">
+        <a href="3d-map.html" class="drawer-link">
+          <span class="material-icons-outlined">view_in_ar</span>
+          3D Floor Map
+        </a>
+      </li>
+      <li class="drawer-item">
+        <a href="devices.html" class="drawer-link">
+          <span class="material-icons-outlined">sensors</span>
+          Devices
+        </a>
+      </li>
+      <li class="drawer-item">
+        <a href="#settings" class="drawer-link">
+          <span class="material-icons-outlined">settings</span>
+          Settings
+        </a>
+      </li>
+    </ul>
+
+    <div class="drawer-footer">
+      <div class="user-profile">
+        <div class="user-avatar">JD</div>
+        <div>
+          <div class="user-name">John Doe</div>
+          <div class="user-role">Building Manager</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MOBILE HEADER -->
+  <header class="mobile-header">
+    <div class="header-top">
+      <button class="hamburger" id="hamburger">
+        <span class="material-icons-outlined">menu</span>
+      </button>
+
+      <div class="logo-mobile">AirMonitor</div>
+
+      <div class="header-actions">
+        <button class="icon-btn badge" style="position: relative;">
+          <span class="material-icons-outlined">notifications</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="building-selector-mobile">
+      <span class="material-icons-outlined" style="color: var(--text-secondary);">domain</span>
+      <select>
+        <option>Tech Plaza Building A</option>
+        <option>Tech Plaza Building B</option>
+        <option>Office Complex Downtown</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- ALERT BANNER -->
+  <div class="alert-banner" id="alertBanner">
+    <span class="material-icons-outlined alert-icon">warning_amber</span>
+    <div class="alert-content">
+      <div class="alert-title">Air Quality Alert: Floor 3</div>
+      <div class="alert-message">PM2.5 levels exceed thresholds in Conference Room 3B (45 μg/m³).</div>
+    </div>
+    <button class="alert-close" id="alertClose">
+      <span class="material-icons-outlined">close</span>
+    </button>
+  </div>
+
+  <!-- MOBILE CONTENT -->
+  <main class="mobile-content">
+    <!-- HERO GAUGE -->
+    <div class="hero-gauge-mobile">
+      <div class="gauge-container-mobile">
+        <svg class="gauge-svg" viewBox="0 0 200 200">
+          <circle class="gauge-bg" cx="100" cy="100" r="92" />
+          <circle class="gauge-progress" cx="100" cy="100" r="92"
+            stroke="var(--aqi-good)"
+            stroke-dasharray="95 480"
+            stroke-dashoffset="0" />
+          <circle class="gauge-progress" cx="100" cy="100" r="92"
+            stroke="var(--aqi-moderate)"
+            stroke-dasharray="95 480"
+            stroke-dashoffset="-95" />
+          <circle class="gauge-progress" cx="100" cy="100" r="92"
+            stroke="var(--aqi-usg)"
+            stroke-dasharray="95 480"
+            stroke-dashoffset="-190" />
+          <circle class="gauge-progress" cx="100" cy="100" r="92"
+            stroke="var(--aqi-unhealthy)"
+            stroke-dasharray="95 480"
+            stroke-dashoffset="-285" />
+        </svg>
+
+        <div class="gauge-center">
+          <div class="gauge-value">47</div>
+          <div class="gauge-label">AQI</div>
+        </div>
+      </div>
+
+      <div class="gauge-status">Good</div>
+
+      <div class="gauge-meta">
+        <div class="meta-item">
+          <div class="meta-label">POLLUTANT</div>
+          <div class="meta-value">PM2.5</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">UPDATED</div>
+          <div class="meta-value text-mono">2m ago</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARAMETERS SECTION -->
+    <div class="section-header">
+      <h2 class="section-title">Key Parameters</h2>
+    </div>
+
+    <div class="params-grid">
+      <div class="param-card status-good">
+        <div class="param-header">
+          <div class="param-icon">
+            <span class="material-icons-outlined">cloud</span>
+          </div>
+          <div class="param-name">PM2.5</div>
+        </div>
+        <div class="param-value">
+          8.2<span class="param-unit">μg/m³</span>
+        </div>
+        <div class="param-trend trend-down">
+          <span class="material-icons-outlined trend-icon">arrow_downward</span>
+          <span>2.1%</span>
+        </div>
+      </div>
+
+      <div class="param-card status-good">
+        <div class="param-header">
+          <div class="param-icon">
+            <span class="material-icons-outlined">grain</span>
+          </div>
+          <div class="param-name">PM10</div>
+        </div>
+        <div class="param-value">
+          12.5<span class="param-unit">μg/m³</span>
+        </div>
+        <div class="param-trend">
+          <span class="material-icons-outlined trend-icon">remove</span>
+          <span>Stable</span>
+        </div>
+      </div>
+
+      <div class="param-card status-moderate">
+        <div class="param-header">
+          <div class="param-icon">
+            <span class="material-icons-outlined">science</span>
+          </div>
+          <div class="param-name">CO₂</div>
+        </div>
+        <div class="param-value">
+          850<span class="param-unit">ppm</span>
+        </div>
+        <div class="param-trend trend-up">
+          <span class="material-icons-outlined trend-icon">arrow_upward</span>
+          <span>12%</span>
+        </div>
+      </div>
+
+      <div class="param-card status-good">
+        <div class="param-header">
+          <div class="param-icon">
+            <span class="material-icons-outlined">thermostat</span>
+          </div>
+          <div class="param-name">Temp</div>
+        </div>
+        <div class="param-value">
+          22.5<span class="param-unit">°C</span>
+        </div>
+        <div class="param-trend">
+          <span class="material-icons-outlined trend-icon">remove</span>
+          <span>Optimal</span>
+        </div>
+      </div>
+
+      <div class="param-card status-good">
+        <div class="param-header">
+          <div class="param-icon">
+            <span class="material-icons-outlined">water_drop</span>
+          </div>
+          <div class="param-name">Humidity</div>
+        </div>
+        <div class="param-value">
+          45<span class="param-unit">%</span>
+        </div>
+        <div class="param-trend trend-down">
+          <span class="material-icons-outlined trend-icon">arrow_downward</span>
+          <span>3%</span>
+        </div>
+      </div>
+
+      <div class="param-card status-good">
+        <div class="param-header">
+          <div class="param-icon">
+            <span class="material-icons-outlined">air</span>
+          </div>
+          <div class="param-name">VOC</div>
+        </div>
+        <div class="param-value">
+          120<span class="param-unit">ppb</span>
+        </div>
+        <div class="param-trend">
+          <span class="material-icons-outlined trend-icon">remove</span>
+          <span>Normal</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK STATS -->
+    <div class="section-header">
+      <h2 class="section-title">Building Overview</h2>
+    </div>
+
+    <div class="quick-stats">
+      <div class="stat-card">
+        <div class="stat-value text-success">24</div>
+        <div class="stat-label">ACTIVE SENSORS</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-value text-warning">3</div>
+        <div class="stat-label">ALERTS TODAY</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-value">8</div>
+        <div class="stat-label">FLOORS</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-value text-success">98%</div>
+        <div class="stat-label">UPTIME</div>
+      </div>
+    </div>
+
+    <!-- CHART -->
+    <div class="section-header">
+      <h2 class="section-title">24-Hour Trend</h2>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-tabs">
+        <button class="chart-tab active">PM2.5</button>
+        <button class="chart-tab">CO₂</button>
+        <button class="chart-tab">Temp</button>
+        <button class="chart-tab">Humidity</button>
+        <button class="chart-tab">VOC</button>
+      </div>
+
+      <div class="chart-placeholder">
+        <div class="chart-grid"></div>
+        <div class="chart-line"></div>
+        <div style="z-index: 1; text-align: center;">Swipeable Chart</div>
+      </div>
+    </div>
+
+    <!-- DEVICES -->
+    <div class="section-header">
+      <h2 class="section-title">Recent Activity</h2>
+      <a href="devices.html" class="section-link">View All</a>
+    </div>
+
+    <div class="device-card">
+      <ul class="device-list">
+        <li class="device-item">
+          <div class="device-status"></div>
+          <div class="device-info">
+            <div class="device-name">AQ-Sensor-F3-01</div>
+            <div class="device-location">Floor 3 - Conf Room A</div>
+          </div>
+          <div class="device-battery">92%</div>
+        </li>
+
+        <li class="device-item">
+          <div class="device-status"></div>
+          <div class="device-info">
+            <div class="device-name">AQ-Sensor-F2-05</div>
+            <div class="device-location">Floor 2 - Workspace</div>
+          </div>
+          <div class="device-battery">78%</div>
+        </li>
+
+        <li class="device-item">
+          <div class="device-status offline"></div>
+          <div class="device-info">
+            <div class="device-name">AQ-Sensor-F1-03</div>
+            <div class="device-location">Floor 1 - Lobby</div>
+          </div>
+          <div class="device-battery">15%</div>
+        </li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <a href="mobile.html" class="nav-item active">
+      <span class="material-icons-outlined">dashboard</span>
+      <span class="nav-label">Dashboard</span>
+    </a>
+
+    <a href="historical.html" class="nav-item">
+      <span class="material-icons-outlined">timeline</span>
+      <span class="nav-label">History</span>
+    </a>
+
+    <a href="3d-map.html" class="nav-item">
+      <span class="material-icons-outlined">view_in_ar</span>
+      <span class="nav-label">3D Map</span>
+    </a>
+
+    <a href="devices.html" class="nav-item">
+      <span class="material-icons-outlined">sensors</span>
+      <span class="nav-label">Devices</span>
+    </a>
+  </nav>
+
+  <script>
+    // Drawer menu toggle
+    const hamburger = document.getElementById('hamburger');
+    const drawer = document.getElementById('drawer');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const drawerClose = document.getElementById('drawerClose');
+
+    hamburger.addEventListener('click', () => {
+      drawer.classList.add('open');
+      drawerOverlay.classList.add('open');
+    });
+
+    drawerClose.addEventListener('click', () => {
+      drawer.classList.remove('open');
+      drawerOverlay.classList.remove('open');
+    });
+
+    drawerOverlay.addEventListener('click', () => {
+      drawer.classList.remove('open');
+      drawerOverlay.classList.remove('open');
+    });
+
+    // Alert close
+    document.getElementById('alertClose').addEventListener('click', () => {
+      document.getElementById('alertBanner').style.display = 'none';
+    });
+
+    // Chart tabs
+    document.querySelectorAll('.chart-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Simulate real-time updates
+    setInterval(() => {
+      const gaugeValue = document.querySelector('.gauge-value');
+      const currentValue = parseInt(gaugeValue.textContent);
+      const newValue = Math.max(0, Math.min(150, currentValue + Math.floor(Math.random() * 6) - 3));
+      gaugeValue.textContent = newValue;
+
+      const statusLabel = document.querySelector('.gauge-status');
+      if (newValue <= 50) {
+        statusLabel.textContent = 'Good';
+        statusLabel.style.color = 'var(--aqi-good)';
+        gaugeValue.style.color = 'var(--aqi-good)';
+      } else if (newValue <= 100) {
+        statusLabel.textContent = 'Moderate';
+        statusLabel.style.color = 'var(--aqi-moderate)';
+        gaugeValue.style.color = 'var(--aqi-moderate)';
+      }
+    }, 6000);
+
+    // Swipe handling for charts (basic demo)
+    let touchStartX = 0;
+    const chartPlaceholder = document.querySelector('.chart-placeholder');
+
+    chartPlaceholder.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+    });
+
+    chartPlaceholder.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const diff = touchStartX - touchEndX;
+
+      if (Math.abs(diff) > 50) {
+        const tabs = document.querySelectorAll('.chart-tab');
+        const activeIndex = Array.from(tabs).findIndex(t => t.classList.contains('active'));
+
+        if (diff > 0 && activeIndex < tabs.length - 1) {
+          tabs[activeIndex].classList.remove('active');
+          tabs[activeIndex + 1].classList.add('active');
+        } else if (diff < 0 && activeIndex > 0) {
+          tabs[activeIndex].classList.remove('active');
+          tabs[activeIndex - 1].classList.add('active');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

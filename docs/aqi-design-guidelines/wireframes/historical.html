@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historical Data - AirMonitor Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <style>
+    /* === DESIGN SYSTEM TOKENS === */
+    :root {
+      /* AQI Colors */
+      --aqi-good: #00E400;
+      --aqi-moderate: #FFFF00;
+      --aqi-usg: #FF7E00;
+      --aqi-unhealthy: #FF0000;
+      --aqi-very-unhealthy: #8F3F97;
+      --aqi-hazardous: #7E0023;
+
+      /* Backgrounds */
+      --bg-primary: #0A0E14;
+      --bg-secondary: #1A1F2E;
+      --bg-tertiary: #242B3D;
+      --bg-hover: #2E3548;
+
+      /* Borders */
+      --border-primary: #3D4556;
+      --border-secondary: #4E5566;
+      --border-accent: #5E6576;
+
+      /* Text */
+      --text-primary: #E8EAED;
+      --text-secondary: #A8AAAD;
+      --text-tertiary: #6C6E71;
+      --text-inverse: #0A0E14;
+
+      /* Accents */
+      --accent-primary: #00BCD4;
+      --accent-info: #2196F3;
+      --accent-success: #00E400;
+      --accent-warning: #FF7E00;
+      --accent-error: #FF0000;
+
+      /* Typography */
+      --font-primary: 'Space Grotesk', 'Arial', sans-serif;
+      --font-mono: 'Roboto Mono', 'Courier New', monospace;
+
+      /* Spacing */
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --space-2xl: 32px;
+      --space-3xl: 48px;
+      --space-4xl: 64px;
+
+      /* Animations */
+      --duration-fast: 150ms;
+      --duration-normal: 250ms;
+      --duration-slow: 400ms;
+      --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    /* === RESET & BASE === */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* === LAYOUT === */
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* === SIDEBAR === */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-primary);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-xl);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-3xl);
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-primary);
+      clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+      position: relative;
+    }
+
+    .logo-mark::before {
+      content: '';
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      height: 4px;
+      background: var(--aqi-good);
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      margin-bottom: var(--space-3xl);
+    }
+
+    .nav-item {
+      margin-bottom: var(--space-sm);
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 0;
+      transition: background var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background: var(--bg-tertiary);
+      color: var(--accent-primary);
+      border-left: 4px solid var(--accent-primary);
+      padding-left: calc(var(--space-lg) - 4px);
+    }
+
+    .nav-link .material-icons-outlined {
+      font-size: 24px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: var(--space-xl);
+      border-top: 1px solid var(--border-primary);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      cursor: pointer;
+      transition: background var(--duration-fast) var(--ease-out);
+    }
+
+    .user-profile:hover {
+      background: var(--bg-hover);
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .user-role {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* === HEADER === */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-primary);
+      padding: var(--space-lg) var(--space-2xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.25px;
+    }
+
+    .building-selector {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .building-dropdown {
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .building-dropdown:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .icon-btn .material-icons-outlined {
+      font-size: 24px;
+    }
+
+    /* === CONTENT AREA === */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-2xl);
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: var(--space-2xl);
+      max-width: 1792px;
+    }
+
+    /* === CARDS === */
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      padding: var(--space-xl);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-lg);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    /* === TIME PERIOD SELECTOR === */
+    .time-selector {
+      grid-column: span 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      padding: var(--space-xl);
+    }
+
+    .period-toggles {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    .period-btn {
+      padding: var(--space-md) var(--space-xl);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-secondary);
+      font-family: var(--font-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .period-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-accent);
+    }
+
+    .period-btn.active {
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      border-color: var(--accent-primary);
+    }
+
+    .date-range-picker {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .date-input {
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      color: var(--text-primary);
+      padding: var(--space-md) var(--space-lg);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .date-input:hover,
+    .date-input:focus {
+      border-color: var(--accent-primary);
+      outline: none;
+    }
+
+    .date-separator {
+      color: var(--text-secondary);
+    }
+
+    /* === STATISTICS CARDS === */
+    .stats-grid {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .stat-card {
+      padding: var(--space-xl);
+      background: var(--bg-tertiary);
+      border-left: 3px solid var(--accent-primary);
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: var(--space-sm);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: var(--space-xs);
+    }
+
+    .stat-trend {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 12px;
+      margin-top: var(--space-sm);
+    }
+
+    .trend-up {
+      color: var(--accent-error);
+    }
+
+    .trend-down {
+      color: var(--accent-success);
+    }
+
+    .trend-neutral {
+      color: var(--text-secondary);
+    }
+
+    /* === MULTI-METRIC CHART === */
+    .chart-card {
+      grid-column: span 12;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .legend-checkbox {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .legend-checkbox.checked {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .legend-checkbox.checked::after {
+      content: '✓';
+      font-size: 12px;
+      color: var(--text-inverse);
+      font-weight: 700;
+    }
+
+    .legend-color {
+      width: 24px;
+      height: 3px;
+      border-radius: 0;
+    }
+
+    .legend-label {
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .chart-container {
+      height: 400px;
+      background: var(--bg-tertiary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--border-primary) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-primary) 1px, transparent 1px);
+      background-size: 60px 40px;
+      opacity: 0.3;
+    }
+
+    .chart-y-axis {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 50px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: var(--space-lg) 0;
+    }
+
+    .y-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-align: right;
+      padding-right: var(--space-sm);
+    }
+
+    .chart-x-axis {
+      position: absolute;
+      left: 50px;
+      right: 0;
+      bottom: 0;
+      height: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 var(--space-lg);
+    }
+
+    .x-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .chart-lines {
+      position: absolute;
+      left: 50px;
+      right: var(--space-lg);
+      top: var(--space-lg);
+      bottom: 40px;
+    }
+
+    .chart-line {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      bottom: 30%;
+      background: linear-gradient(to right,
+        var(--aqi-good) 0%,
+        var(--aqi-good) 20%,
+        var(--aqi-moderate) 40%,
+        var(--aqi-usg) 60%,
+        var(--aqi-moderate) 80%,
+        var(--aqi-good) 100%);
+      opacity: 0.8;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-accent);
+      padding: var(--space-md);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--duration-fast) var(--ease-out);
+      z-index: 10;
+    }
+
+    .chart-tooltip.show {
+      opacity: 1;
+    }
+
+    .tooltip-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .tooltip-values {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .tooltip-value {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 12px;
+    }
+
+    .tooltip-dot {
+      width: 8px;
+      height: 8px;
+    }
+
+    /* === HEATMAP CALENDAR === */
+    .heatmap-card {
+      grid-column: span 8;
+    }
+
+    .heatmap-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-lg);
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .month-label {
+      font-size: 16px;
+      font-weight: 500;
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .nav-btn {
+      width: 32px;
+      height: 32px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-accent);
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: var(--space-xs);
+    }
+
+    .day-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-align: center;
+      padding: var(--space-sm) 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+      border: 1px solid var(--border-primary);
+    }
+
+    .day-cell:hover {
+      border-color: var(--accent-primary);
+      transform: scale(1.05);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .day-cell.empty:hover {
+      transform: none;
+    }
+
+    .day-cell.aqi-good {
+      background: var(--aqi-good);
+      color: var(--text-inverse);
+    }
+
+    .day-cell.aqi-moderate {
+      background: var(--aqi-moderate);
+      color: var(--text-inverse);
+    }
+
+    .day-cell.aqi-usg {
+      background: var(--aqi-usg);
+      color: var(--text-inverse);
+    }
+
+    .day-cell.aqi-unhealthy {
+      background: var(--aqi-unhealthy);
+      color: var(--text-primary);
+    }
+
+    /* === HEATMAP LEGEND === */
+    .heatmap-legend {
+      grid-column: span 4;
+    }
+
+    .legend-scale {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .legend-scale-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .legend-swatch {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--border-primary);
+    }
+
+    .legend-range {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .legend-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    /* === COMPARISON TABLE === */
+    .table-card {
+      grid-column: span 12;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table thead {
+      background: var(--bg-tertiary);
+    }
+
+    .data-table th {
+      padding: var(--space-md) var(--space-lg);
+      text-align: left;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--border-primary);
+      cursor: pointer;
+      user-select: none;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    .data-table th:hover {
+      color: var(--text-primary);
+    }
+
+    .data-table th .material-icons-outlined {
+      font-size: 14px;
+      vertical-align: middle;
+      margin-left: var(--space-xs);
+    }
+
+    .data-table td {
+      padding: var(--space-lg);
+      border-bottom: 1px solid var(--border-primary);
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .data-table tbody tr {
+      transition: background var(--duration-fast) var(--ease-out);
+    }
+
+    .data-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .param-name-cell {
+      font-family: var(--font-primary);
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .severity-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: var(--space-sm);
+    }
+
+    /* === EXPORT OPTIONS === */
+    .export-actions {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    .btn-export {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-secondary);
+      color: var(--text-primary);
+      font-family: var(--font-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+
+    .btn-export:hover {
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      border-color: var(--accent-primary);
+    }
+
+    .btn-export .material-icons-outlined {
+      font-size: 18px;
+    }
+
+    /* === SCROLLBAR STYLING === */
+    .content-area::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .content-area::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    .content-area::-webkit-scrollbar-thumb {
+      background: var(--border-primary);
+    }
+
+    .content-area::-webkit-scrollbar-thumb:hover {
+      background: var(--border-accent);
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 1024px) {
+      .sidebar {
+        position: fixed;
+        left: -240px;
+        transition: left var(--duration-normal) var(--ease-out);
+        z-index: 100;
+      }
+
+      .sidebar.open {
+        left: 0;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .heatmap-card {
+        grid-column: span 12;
+      }
+
+      .heatmap-legend {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .time-selector {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .period-toggles {
+        justify-content: stretch;
+      }
+
+      .period-btn {
+        flex: 1;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-container {
+        height: 300px;
+      }
+
+      .data-table {
+        font-size: 12px;
+      }
+
+      .data-table th,
+      .data-table td {
+        padding: var(--space-sm) var(--space-md);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-mark"></div>
+        <div class="logo-text">AirMonitor</div>
+      </div>
+
+      <nav>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="index.html" class="nav-link">
+              <span class="material-icons-outlined">dashboard</span>
+              Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="historical.html" class="nav-link active">
+              <span class="material-icons-outlined">timeline</span>
+              Historical
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="3d-map.html" class="nav-link">
+              <span class="material-icons-outlined">view_in_ar</span>
+              3D Floor Map
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="devices.html" class="nav-link">
+              <span class="material-icons-outlined">sensors</span>
+              Devices
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#settings" class="nav-link">
+              <span class="material-icons-outlined">settings</span>
+              Settings
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">JD</div>
+          <div class="user-info">
+            <div class="user-name">John Doe</div>
+            <div class="user-role">Building Manager</div>
+          </div>
+          <span class="material-icons-outlined">expand_more</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- HEADER -->
+      <header class="header">
+        <div class="header-left">
+          <h1 class="page-title">Historical Data</h1>
+          <div class="building-selector">
+            <span class="material-icons-outlined" style="font-size: 20px;">domain</span>
+            <select class="building-dropdown">
+              <option>Tech Plaza Building A</option>
+              <option>Tech Plaza Building B</option>
+              <option>Office Complex Downtown</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <button class="icon-btn">
+            <span class="material-icons-outlined">download</span>
+          </button>
+
+          <button class="icon-btn">
+            <span class="material-icons-outlined">print</span>
+          </button>
+
+          <button class="icon-btn">
+            <span class="material-icons-outlined">share</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENT AREA -->
+      <div class="content-area">
+        <div class="content-grid">
+
+          <!-- TIME PERIOD SELECTOR -->
+          <div class="card time-selector">
+            <div class="period-toggles">
+              <button class="period-btn" data-period="24h">24 Hours</button>
+              <button class="period-btn active" data-period="1w">1 Week</button>
+              <button class="period-btn" data-period="1m">1 Month</button>
+              <button class="period-btn" data-period="3m">3 Months</button>
+              <button class="period-btn" data-period="1y">1 Year</button>
+            </div>
+
+            <div class="date-range-picker">
+              <input type="date" class="date-input" value="2026-02-01" id="start-date">
+              <span class="date-separator">—</span>
+              <input type="date" class="date-input" value="2026-02-16" id="end-date">
+            </div>
+          </div>
+
+          <!-- STATISTICS CARDS -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Average AQI</div>
+              <div class="stat-value" style="color: var(--aqi-good);">42</div>
+              <div class="stat-trend trend-down">
+                <span class="material-icons-outlined" style="font-size: 14px;">trending_down</span>
+                <span>8% improvement vs last period</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-label">Peak AQI</div>
+              <div class="stat-value" style="color: var(--aqi-usg);">128</div>
+              <div class="stat-trend trend-up">
+                <span class="material-icons-outlined" style="font-size: 14px;">trending_up</span>
+                <span>15% higher than average</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-label">Good Days</div>
+              <div class="stat-value" style="color: var(--accent-success);">12/14</div>
+              <div class="stat-trend trend-neutral">
+                <span class="material-icons-outlined" style="font-size: 14px;">remove</span>
+                <span>86% of period</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-label">Trend Direction</div>
+              <div class="stat-value" style="color: var(--accent-success); font-size: 20px;">Improving</div>
+              <div class="stat-trend trend-down">
+                <span class="material-icons-outlined" style="font-size: 14px;">trending_down</span>
+                <span>Consistent downward trend</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MULTI-METRIC LINE CHART -->
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2 class="card-title">Multi-Parameter Trend Analysis</h2>
+              <div class="export-actions">
+                <button class="btn-export">
+                  <span class="material-icons-outlined">file_download</span>
+                  CSV
+                </button>
+                <button class="btn-export">
+                  <span class="material-icons-outlined">picture_as_pdf</span>
+                  PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="chart-legend">
+              <label class="legend-item">
+                <div class="legend-checkbox checked"></div>
+                <div class="legend-color" style="background: var(--aqi-good);"></div>
+                <span class="legend-label">PM2.5</span>
+              </label>
+              <label class="legend-item">
+                <div class="legend-checkbox checked"></div>
+                <div class="legend-color" style="background: var(--aqi-moderate);"></div>
+                <span class="legend-label">CO₂</span>
+              </label>
+              <label class="legend-item">
+                <div class="legend-checkbox checked"></div>
+                <div class="legend-color" style="background: var(--accent-info);"></div>
+                <span class="legend-label">Temperature</span>
+              </label>
+              <label class="legend-item">
+                <div class="legend-checkbox"></div>
+                <div class="legend-color" style="background: var(--accent-primary);"></div>
+                <span class="legend-label">Humidity</span>
+              </label>
+              <label class="legend-item">
+                <div class="legend-checkbox"></div>
+                <div class="legend-color" style="background: var(--aqi-usg);"></div>
+                <span class="legend-label">VOC</span>
+              </label>
+              <label class="legend-item">
+                <div class="legend-checkbox"></div>
+                <div class="legend-color" style="background: var(--text-secondary);"></div>
+                <span class="legend-label">O₃</span>
+              </label>
+            </div>
+
+            <div class="chart-container">
+              <div class="chart-grid"></div>
+
+              <div class="chart-y-axis">
+                <div class="y-label">500</div>
+                <div class="y-label">400</div>
+                <div class="y-label">300</div>
+                <div class="y-label">200</div>
+                <div class="y-label">100</div>
+                <div class="y-label">0</div>
+              </div>
+
+              <div class="chart-x-axis">
+                <div class="x-label">Feb 1</div>
+                <div class="x-label">Feb 4</div>
+                <div class="x-label">Feb 7</div>
+                <div class="x-label">Feb 10</div>
+                <div class="x-label">Feb 13</div>
+                <div class="x-label">Feb 16</div>
+              </div>
+
+              <div class="chart-lines">
+                <div class="chart-line"></div>
+              </div>
+
+              <div class="chart-tooltip" id="chart-tooltip">
+                <div class="tooltip-time">Feb 7, 2026 14:30</div>
+                <div class="tooltip-values">
+                  <div class="tooltip-value">
+                    <div class="tooltip-dot" style="background: var(--aqi-good);"></div>
+                    <span>PM2.5: 12.5 μg/m³</span>
+                  </div>
+                  <div class="tooltip-value">
+                    <div class="tooltip-dot" style="background: var(--aqi-moderate);"></div>
+                    <span>CO₂: 850 ppm</span>
+                  </div>
+                  <div class="tooltip-value">
+                    <div class="tooltip-dot" style="background: var(--accent-info);"></div>
+                    <span>Temp: 22.5°C</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HEATMAP CALENDAR -->
+          <div class="card heatmap-card">
+            <div class="card-header">
+              <h2 class="card-title">Daily AQI Calendar Heatmap</h2>
+            </div>
+
+            <div class="heatmap-nav">
+              <div class="month-nav">
+                <button class="nav-btn">
+                  <span class="material-icons-outlined">chevron_left</span>
+                </button>
+                <div class="month-label">February 2026</div>
+                <button class="nav-btn">
+                  <span class="material-icons-outlined">chevron_right</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="heatmap-grid">
+              <div class="day-label">Sun</div>
+              <div class="day-label">Mon</div>
+              <div class="day-label">Tue</div>
+              <div class="day-label">Wed</div>
+              <div class="day-label">Thu</div>
+              <div class="day-label">Fri</div>
+              <div class="day-label">Sat</div>
+
+              <!-- Week 1 -->
+              <div class="day-cell empty"></div>
+              <div class="day-cell empty"></div>
+              <div class="day-cell empty"></div>
+              <div class="day-cell empty"></div>
+              <div class="day-cell empty"></div>
+              <div class="day-cell empty"></div>
+              <div class="day-cell aqi-good">1</div>
+
+              <!-- Week 2 -->
+              <div class="day-cell aqi-good">2</div>
+              <div class="day-cell aqi-good">3</div>
+              <div class="day-cell aqi-good">4</div>
+              <div class="day-cell aqi-moderate">5</div>
+              <div class="day-cell aqi-good">6</div>
+              <div class="day-cell aqi-good">7</div>
+              <div class="day-cell aqi-good">8</div>
+
+              <!-- Week 3 -->
+              <div class="day-cell aqi-good">9</div>
+              <div class="day-cell aqi-moderate">10</div>
+              <div class="day-cell aqi-good">11</div>
+              <div class="day-cell aqi-usg">12</div>
+              <div class="day-cell aqi-good">13</div>
+              <div class="day-cell aqi-good">14</div>
+              <div class="day-cell aqi-good">15</div>
+
+              <!-- Week 4 -->
+              <div class="day-cell aqi-good">16</div>
+              <div class="day-cell aqi-good">17</div>
+              <div class="day-cell aqi-moderate">18</div>
+              <div class="day-cell aqi-good">19</div>
+              <div class="day-cell aqi-good">20</div>
+              <div class="day-cell aqi-good">21</div>
+              <div class="day-cell aqi-good">22</div>
+
+              <!-- Week 5 -->
+              <div class="day-cell aqi-moderate">23</div>
+              <div class="day-cell aqi-good">24</div>
+              <div class="day-cell aqi-good">25</div>
+              <div class="day-cell aqi-good">26</div>
+              <div class="day-cell aqi-good">27</div>
+              <div class="day-cell aqi-unhealthy">28</div>
+              <div class="day-cell empty"></div>
+            </div>
+          </div>
+
+          <!-- HEATMAP LEGEND -->
+          <div class="card heatmap-legend">
+            <div class="card-header">
+              <h2 class="card-title">AQI Scale Legend</h2>
+            </div>
+
+            <div class="legend-scale">
+              <div class="legend-scale-item">
+                <div class="legend-swatch" style="background: var(--aqi-good);"></div>
+                <div class="legend-range">0-50</div>
+                <div class="legend-desc">Good</div>
+              </div>
+              <div class="legend-scale-item">
+                <div class="legend-swatch" style="background: var(--aqi-moderate);"></div>
+                <div class="legend-range">51-100</div>
+                <div class="legend-desc">Moderate</div>
+              </div>
+              <div class="legend-scale-item">
+                <div class="legend-swatch" style="background: var(--aqi-usg);"></div>
+                <div class="legend-range">101-150</div>
+                <div class="legend-desc">Unhealthy for Sensitive Groups</div>
+              </div>
+              <div class="legend-scale-item">
+                <div class="legend-swatch" style="background: var(--aqi-unhealthy);"></div>
+                <div class="legend-range">151-200</div>
+                <div class="legend-desc">Unhealthy</div>
+              </div>
+              <div class="legend-scale-item">
+                <div class="legend-swatch" style="background: var(--aqi-very-unhealthy);"></div>
+                <div class="legend-range">201-300</div>
+                <div class="legend-desc">Very Unhealthy</div>
+              </div>
+              <div class="legend-scale-item">
+                <div class="legend-swatch" style="background: var(--aqi-hazardous);"></div>
+                <div class="legend-range">301+</div>
+                <div class="legend-desc">Hazardous</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PARAMETER COMPARISON TABLE -->
+          <div class="card table-card">
+            <div class="card-header">
+              <h2 class="card-title">Parameter Comparison (Period Summary)</h2>
+              <div class="export-actions">
+                <button class="btn-export">
+                  <span class="material-icons-outlined">download</span>
+                  Export Table
+                </button>
+              </div>
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Parameter <span class="material-icons-outlined">unfold_more</span></th>
+                  <th>Minimum <span class="material-icons-outlined">unfold_more</span></th>
+                  <th>Maximum <span class="material-icons-outlined">unfold_more</span></th>
+                  <th>Average <span class="material-icons-outlined">unfold_more</span></th>
+                  <th>Status <span class="material-icons-outlined">unfold_more</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="param-name-cell">PM2.5</td>
+                  <td>4.2 μg/m³</td>
+                  <td>45.8 μg/m³</td>
+                  <td>12.5 μg/m³</td>
+                  <td>
+                    <div class="severity-indicator" style="background: var(--aqi-good);"></div>
+                    Good
+                  </td>
+                </tr>
+                <tr>
+                  <td class="param-name-cell">PM10</td>
+                  <td>8.1 μg/m³</td>
+                  <td>58.2 μg/m³</td>
+                  <td>22.3 μg/m³</td>
+                  <td>
+                    <div class="severity-indicator" style="background: var(--aqi-good);"></div>
+                    Good
+                  </td>
+                </tr>
+                <tr>
+                  <td class="param-name-cell">CO₂</td>
+                  <td>420 ppm</td>
+                  <td>1200 ppm</td>
+                  <td>850 ppm</td>
+                  <td>
+                    <div class="severity-indicator" style="background: var(--aqi-moderate);"></div>
+                    Moderate
+                  </td>
+                </tr>
+                <tr>
+                  <td class="param-name-cell">Temperature</td>
+                  <td>18.5°C</td>
+                  <td>25.2°C</td>
+                  <td>22.5°C</td>
+                  <td>
+                    <div class="severity-indicator" style="background: var(--aqi-good);"></div>
+                    Optimal
+                  </td>
+                </tr>
+                <tr>
+                  <td class="param-name-cell">Humidity</td>
+                  <td>35%</td>
+                  <td>65%</td>
+                  <td>45%</td>
+                  <td>
+                    <div class="severity-indicator" style="background: var(--aqi-good);"></div>
+                    Optimal
+                  </td>
+                </tr>
+                <tr>
+                  <td class="param-name-cell">VOC</td>
+                  <td>80 ppb</td>
+                  <td>450 ppb</td>
+                  <td>120 ppb</td>
+                  <td>
+                    <div class="severity-indicator" style="background: var(--aqi-good);"></div>
+                    Good
+                  </td>
+                </tr>
+                <tr>
+                  <td class="param-name-cell">CO</td>
+                  <td>0.8 ppm</td>
+                  <td>5.2 ppm</td>
+                  <td>2.4 ppm</td>
+                  <td>
+                    <div class="severity-indicator" style="background: var(--aqi-good);"></div>
+                    Good
+                  </td>
+                </tr>
+                <tr>
+                  <td class="param-name-cell">O₃</td>
+                  <td>15 ppb</td>
+                  <td>85 ppb</td>
+                  <td>35 ppb</td>
+                  <td>
+                    <div class="severity-indicator" style="background: var(--aqi-good);"></div>
+                    Good
+                  </td>
+                </tr>
+                <tr>
+                  <td class="param-name-cell">SO₂</td>
+                  <td>2.1 ppb</td>
+                  <td>18.5 ppb</td>
+                  <td>8.5 ppb</td>
+                  <td>
+                    <div class="severity-indicator" style="background: var(--aqi-good);"></div>
+                    Good
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Period toggle buttons
+    document.querySelectorAll('.period-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+
+        // Update date range based on period
+        const period = this.dataset.period;
+        const endDate = new Date();
+        const startDate = new Date();
+
+        switch(period) {
+          case '24h':
+            startDate.setDate(endDate.getDate() - 1);
+            break;
+          case '1w':
+            startDate.setDate(endDate.getDate() - 7);
+            break;
+          case '1m':
+            startDate.setMonth(endDate.getMonth() - 1);
+            break;
+          case '3m':
+            startDate.setMonth(endDate.getMonth() - 3);
+            break;
+          case '1y':
+            startDate.setFullYear(endDate.getFullYear() - 1);
+            break;
+        }
+
+        document.getElementById('start-date').value = startDate.toISOString().split('T')[0];
+        document.getElementById('end-date').value = endDate.toISOString().split('T')[0];
+      });
+    });
+
+    // Chart legend checkboxes
+    document.querySelectorAll('.legend-item').forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        const checkbox = this.querySelector('.legend-checkbox');
+        checkbox.classList.toggle('checked');
+      });
+    });
+
+    // Heatmap day cell click
+    document.querySelectorAll('.day-cell:not(.empty)').forEach(cell => {
+      cell.addEventListener('click', function() {
+        const day = this.textContent;
+        alert(`Details for February ${day}, 2026\n\nAverage AQI: ${Math.floor(Math.random() * 100)}\nPeak: ${Math.floor(Math.random() * 150)}\nGood hours: ${Math.floor(Math.random() * 24)}/24`);
+      });
+    });
+
+    // Month navigation
+    const monthNav = document.querySelectorAll('.nav-btn');
+    const monthLabel = document.querySelector('.month-label');
+    const months = ['January 2026', 'February 2026', 'March 2026', 'April 2026'];
+    let currentMonth = 1;
+
+    monthNav.forEach((btn, index) => {
+      btn.addEventListener('click', function() {
+        if (index === 0 && currentMonth > 0) {
+          currentMonth--;
+          monthLabel.textContent = months[currentMonth];
+        } else if (index === 1 && currentMonth < months.length - 1) {
+          currentMonth++;
+          monthLabel.textContent = months[currentMonth];
+        }
+      });
+    });
+
+    // Table sorting
+    document.querySelectorAll('.data-table th').forEach(header => {
+      header.addEventListener('click', function() {
+        const icon = this.querySelector('.material-icons-outlined');
+        if (icon) {
+          icon.textContent = icon.textContent === 'unfold_more' ? 'arrow_upward' :
+                            icon.textContent === 'arrow_upward' ? 'arrow_downward' : 'unfold_more';
+        }
+      });
+    });
+
+    // Chart tooltip demo
+    const chartContainer = document.querySelector('.chart-container');
+    const tooltip = document.getElementById('chart-tooltip');
+
+    chartContainer.addEventListener('mousemove', function(e) {
+      const rect = this.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      if (x > 50 && x < rect.width - 20 && y > 20 && y < rect.height - 40) {
+        tooltip.style.left = (e.clientX + 20) + 'px';
+        tooltip.style.top = (e.clientY - 80) + 'px';
+        tooltip.classList.add('show');
+      } else {
+        tooltip.classList.remove('show');
+      }
+    });
+
+    chartContainer.addEventListener('mouseleave', function() {
+      tooltip.classList.remove('show');
+    });
+
+    // Export button actions
+    document.querySelectorAll('.btn-export').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const format = this.textContent.trim();
+        alert(`Exporting data as ${format}...\n\nThis would trigger a download in the production version.`);
+      });
+    });
+
+    // Date picker change events
+    document.getElementById('start-date').addEventListener('change', function() {
+      console.log('Start date changed to:', this.value);
+    });
+
+    document.getElementById('end-date').addEventListener('change', function() {
+      console.log('End date changed to:', this.value);
+    });
+
+    // Print functionality
+    document.querySelectorAll('.icon-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const icon = this.querySelector('.material-icons-outlined').textContent;
+        if (icon === 'print') {
+          window.print();
+        } else if (icon === 'share') {
+          alert('Share functionality would open share dialog');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

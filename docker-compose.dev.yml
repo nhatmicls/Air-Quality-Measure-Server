@@ -1,0 +1,202 @@
+# ============================================================================
+# Docker Compose - Development Environment
+# All databases stored in ./database folder (local machine):
+#   - ./database/data     -> TimescaleDB (air quality data)
+#   - ./database/auth     -> PostgreSQL (EMQX authentication)
+#   - ./database/logs     -> Database logs (future use)
+# ============================================================================
+
+version: '3.8'
+
+services:
+  # ========================================
+  # TimescaleDB Database
+  # ========================================
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: aqms-timescaledb-dev
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-aqms_user}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-dev_password_123}
+      POSTGRES_DB: ${DATABASE_NAME:-air_quality}
+    ports:
+      - "5432:5432"
+    volumes:
+      # IMPORTANT: Database data stored in local ./database/data folder
+      - ./database/data:/var/lib/postgresql/data
+      # Initialization scripts
+      - ./scripts/init-timescaledb.sh:/docker-entrypoint-initdb.d/init-timescaledb.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-aqms_user} -d ${DATABASE_NAME:-air_quality}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # ========================================
+  # PostgreSQL for EMQX Authentication
+  # ========================================
+  postgres-auth:
+    image: postgres:16-alpine
+    container_name: aqms-postgres-auth-dev
+    environment:
+      POSTGRES_USER: ${AUTH_DB_USER:-emqx_auth}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:-emqx_auth_pass_123}
+      POSTGRES_DB: ${AUTH_DB_NAME:-emqx_auth}
+    ports:
+      - "5433:5432"
+    volumes:
+      # IMPORTANT: Auth database data stored in local ./database/auth folder
+      - ./database/auth:/var/lib/postgresql/data
+      # Initialization scripts
+      - ./scripts/init-emqx-auth.sh:/docker-entrypoint-initdb.d/init-emqx-auth.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${AUTH_DB_USER:-emqx_auth} -d ${AUTH_DB_NAME:-emqx_auth}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # ========================================
+  # EMQX MQTT Broker
+  # ========================================
+  emqx:
+    image: emqx/emqx:latest
+    container_name: aqms-emqx-dev
+    environment:
+      EMQX_NAME: aqms_mqtt
+      EMQX_NODE__COOKIE: emqxsecretcookie
+      EMQX_DASHBOARD__DEFAULT_USERNAME: admin
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: public
+      EMQX_ALLOW_ANONYMOUS: "false"
+      EMQX_LOG__CONSOLE_HANDLER__LEVEL: info
+    ports:
+      - "1883:1883"      # MQTT
+      - "8083:8083"      # WebSocket
+      - "8084:8084"      # WebSocket SSL
+      - "8883:8883"      # MQTT SSL
+      - "18083:18083"    # Dashboard
+    volumes:
+      - emqx_data:/opt/emqx/data
+      - ./docker/emqx/init-auth.sh:/opt/emqx/init-auth.sh:ro
+      - ./docker/emqx/cluster.hocon:/opt/emqx/data/configs/cluster.hocon:ro
+    healthcheck:
+      test: ["CMD", "emqx", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # ========================================
+  # Redis Cache
+  # ========================================
+  redis:
+    image: redis:7-alpine
+    container_name: aqms-redis-dev
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # ========================================
+  # FastAPI Backend
+  # ========================================
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      target: dev
+    container_name: aqms-backend-dev
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${DATABASE_USER:-aqms_user}:${DATABASE_PASSWORD:-dev_password_123}@timescaledb:5432/${DATABASE_NAME:-air_quality}
+      MQTT_BROKER_HOST: emqx
+      MQTT_BROKER_PORT: 1883
+      REDIS_URL: redis://redis:6379/0
+      DEBUG: "True"
+      LOG_LEVEL: DEBUG
+    ports:
+      - "8000:8000"
+    volumes:
+      # Bind mount for hot reload
+      - ./backend:/app
+      # Logs directory (persisted on local machine)
+      - ./database/logs:/app/logs
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      emqx:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # ========================================
+  # React Frontend
+  # ========================================
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+      target: dev
+    container_name: aqms-frontend-dev
+    environment:
+      VITE_API_URL: http://localhost:8000
+      VITE_WS_URL: ws://localhost:8000/ws
+    ports:
+      - "5173:5173"
+    volumes:
+      # Bind mount for hot reload
+      - ./frontend:/app
+      - /app/node_modules  # Prevent node_modules override
+    depends_on:
+      - backend
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # ========================================
+  # Nginx Reverse Proxy
+  # ========================================
+  nginx:
+    image: nginx:alpine
+    container_name: aqms-nginx-dev
+    ports:
+      - "80:80"
+    volumes:
+      - ./docker/nginx/nginx.dev.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  # Named volumes for EMQX and Redis
+  # Databases use bind mounts to ./database/data and ./database/auth
+  emqx_data:
+  redis_data:

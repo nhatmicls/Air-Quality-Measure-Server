@@ -1,0 +1,80 @@
+/**
+ * Navigation Styles
+ * AQI Design System: Rectangular, zero border-radius, clean lines
+ */
+
+.navigation {
+  background: #ffffff;
+  border-bottom: 2px solid #e0e0e0;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.nav-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 70px;
+}
+
+.nav-brand h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: #1a1a1a;
+}
+
+.nav-links {
+  display: flex;
+  gap: 0;
+}
+
+.nav-link {
+  padding: 1rem 1.5rem;
+  text-decoration: none;
+  color: #666;
+  font-weight: 500;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  display: inline-block;
+}
+
+.nav-link:hover {
+  color: #2196F3;
+  background: #f5f5f5;
+}
+
+.nav-link.active {
+  color: #2196F3;
+  border-bottom-color: #2196F3;
+  background: #f5f5f5;
+}
+
+/* Dark mode support (if needed later) */
+[data-theme='dark'] .navigation {
+  background: #1a1a1a;
+  border-bottom-color: #333;
+}
+
+[data-theme='dark'] .nav-brand h1 {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .nav-link {
+  color: #999;
+}
+
+[data-theme='dark'] .nav-link:hover {
+  color: #2196F3;
+  background: #2a2a2a;
+}
+
+[data-theme='dark'] .nav-link.active {
+  background: #2a2a2a;
+}

@@ -1,0 +1,325 @@
+================================================================================
+AIR QUALITY DASHBOARD: DESIGN QUICK REFERENCE (Rectangular/Brutalist)
+================================================================================
+
+DESIGN PHILOSOPHY
+─────────────────────────────────────────────────────────────────────────────
+Raw | Bold | Grid-Structured | Function-First | Minimal Decoration | Honest
+
+Visible grids, stark contrasts, mechanical feel. Modern neobrutalism: vibrant,
+deeply functional, accessibility-first.
+
+================================================================================
+COLOR PALETTE (AQI Standard)
+─────────────────────────────────────────────────────────────────────────────
+
+AQI LEVELS (Data Points Only)
+├─ Good              #00E400 (Green)
+├─ Moderate          #FFFF00 (Yellow)
+├─ Unhealthy Sens.   #FF7E00 (Orange)
+├─ Unhealthy         #FF0000 (Red)
+├─ Very Unhealthy    #8F3F97 (Purple)
+└─ Hazardous         #7E0023 (Maroon)
+
+NEUTRAL BASE: DARK MODE (Recommended)
+├─ Page BG           #0A0A0A
+├─ Card BG           #121212
+├─ Text Primary      #E8E8E8 (13.4:1 contrast)
+├─ Text Secondary    #A0A0A0
+└─ Border            #2C2C2C
+
+NEUTRAL BASE: LIGHT MODE (Alternative)
+├─ Page BG           #F5F5F5
+├─ Card BG           #FFFFFF
+├─ Text Primary      #1E1E1E (17.9:1 contrast)
+├─ Text Secondary    #616161
+└─ Border            #E0E0E0
+
+ACTION COLORS
+├─ Primary Button    #1E88E5 (Blue)
+├─ Success Status    #2E7D32 (Green)
+├─ Warning Status    #F57F17 (Orange)
+└─ Error Status      #C62828 (Red)
+
+================================================================================
+TYPOGRAPHY (Google Fonts)
+─────────────────────────────────────────────────────────────────────────────
+
+PRIMARY FONT: Roboto (5-7 weights)
+  └─ Sans-serif, clean, mechanical, industry standard for dashboards
+  └─ Tabular figures (aligned numerals for metrics)
+
+SECONDARY: Open Sans (fallback for descriptions)
+
+HIERARCHY:
+  Page Title         → 32px / Weight 700 / Line-height 1.2
+  Section Header     → 24px / Weight 600 / Line-height 1.3
+  Card Label         → 14px / Weight 500 / Line-height 1.5
+  METRIC VALUE       → 28px / Weight 700 / Line-height 1.0 ★
+  Body Text          → 14px / Weight 400 / Line-height 1.5
+  Small Text         → 12px / Weight 400 / Line-height 1.4
+  Status Badge       → 12px / Weight 600 / Line-height 1.0
+
+CONSTRAINT: Never use more than 2 fonts per page
+
+================================================================================
+LAYOUT: 8px GRID SYSTEM
+─────────────────────────────────────────────────────────────────────────────
+
+FOUNDATION: All spacing uses multiples of 8px (8, 16, 24, 32, 40, 48...)
+
+STANDARD SPACING:
+  xs  = 8px   (compact element spacing)
+  sm  = 16px  (card gaps, standard element padding)
+  md  = 24px  (card internal padding, section spacing)
+  lg  = 32px  (page margins desktop, large sections)
+  xl  = 40px  (extra large spacing)
+
+PAGE MARGINS:
+  Mobile:    16px (xs)
+  Tablet:    24px (md)
+  Desktop:   32px (lg)
+
+CARD LAYOUT:
+  ┌────────────────────────────────┐
+  │ [24px] Label (14px/500) [8px]  │ Top padding: 24px
+  ├────────────────────────────────┤ Border: 1px solid #2C2C2C
+  │                                │
+  │  [16px]  87                    │ Metric centered
+  │          µg/m³                 │ [28px/700 AQI color]
+  │          [16px]                │
+  ├────────────────────────────────┤
+  │ Status | ↓2%  [Chart]          │ Footer: 8px gap
+  └────────────────────────────────┘
+
+  Min width:        200px
+  Common widths:    240px (2-col) | 280px (flexible) | 360px (3-col)
+  Height:           200px (compact) | 280px (chart detail)
+  Border-radius:    0px (RECTANGULAR)
+  Border:           1px solid
+  Shadow:           0px 1px 3px rgba(0,0,0,0.12/0.5)
+  Padding:          24px internal (8px grid aligned)
+
+INTERNAL ≤ EXTERNAL RULE:
+  If card padding = 24px, then gap between cards ≥ 24px
+  Creates visual grouping via proximity (Gestalt psychology)
+
+RESPONSIVE BREAKPOINTS:
+  Mobile:   xs  = 480px   (Cards: 100% width, 2 cols stacked)
+  Tablet:   sm  = 768px   (Cards: 50% width, 2-col layout)
+  Desktop:  md  = 960px+  (Cards: Variable, 3-4 col layout)
+  Large:    lg  = 1280px+ (Cards: Fixed with max-width)
+
+================================================================================
+COMPONENT PATTERNS
+─────────────────────────────────────────────────────────────────────────────
+
+METRIC CARD (Primary Component)
+├─ Border-radius: 0 (rectangular)
+├─ Border: 1px solid (light:#E0E0E0, dark:#2C2C2C)
+├─ Padding: 24px (8px grid)
+├─ Metric value: AQI color (not background)
+├─ Status badge: Uppercase label + background
+└─ Trend indicator: ↑/↓ with percentage
+
+CHART CARD (Data Visualization)
+├─ Container: Rectangular, 1px border, 16px padding
+├─ Height: 280px min
+├─ Chart types: Line (trend) | Bar (comparison) | Gauge (single)
+├─ Grid lines: 0.5px opacity 0.1
+├─ Axis labels: 11px/400 Roboto, secondary color
+└─ Series color: AQI color primary, gray reference
+
+STATUS BADGE
+├─ Format: UPPERCASE text on colored background
+├─ Padding: 6px 12px (not 8px grid—typography exception)
+├─ Border-radius: 2px (badges typically slightly rounded)
+├─ Colors:
+│  ├─ Good:      bg #E8F5E9, text #2E7D32
+│  ├─ Moderate:  bg #FFFDE7, text #F57F17
+│  └─ Unhealthy: bg #FFEBEE, text #C62828
+└─ Font: 11px/600 Roboto
+
+BUTTON (Action Controls)
+├─ Primary: bg #1E88E5, text white, padding 12px 24px
+├─ Secondary: transparent, border #1E88E5, text #1E88E5
+├─ Icon button: 40x40px, 24px centered icon, no border
+├─ Border-radius: 0 (rectangular)
+├─ Hover: Darken 8%, shadow 0 2px 4px
+└─ Text-transform: Uppercase
+
+================================================================================
+RESPONSIVE GRID LAYOUT (14 Metrics)
+─────────────────────────────────────────────────────────────────────────────
+
+DESKTOP LAYOUT (1024px+):
+┌────────────────────────┬────────────────────────┐
+│   AQI (2-col, large)   │   PM2.5 (2-col, large) │
+├──────┬──────┬──────────┼──────┬──────┬──────────┤
+│ NO2  │ CO   │ O3       │ PM10 │ SO2  │ CO2      │ (6 med cards)
+├──────┬──────┬──────┬───┼──────┬──────┬──────┬───┤
+│Temp  │Humid │Press │ N2│VOC   │Noise │Light│ ?  │ (8 small/status)
+│      │24h Trend    ├───┤    Comparison Chart   │ (2 chart cards)
+└──────┴──────┴──────┴───┴──────┴──────┴──────┴───┘
+
+TABLET (768px):
+All cards 50% width (2 columns)
+
+MOBILE (480px):
+All cards 100% width stacked (2 cols with 16px gap)
+
+Material-UI Grid Implementation:
+<Grid container spacing={2}>
+  <Grid item xs={12} sm={6} md={6}> /* Desktop: 2-col */ </Grid>
+  <Grid item xs={12} sm={6} md={3}> /* Desktop: 1-col */ </Grid>
+</Grid>
+
+================================================================================
+DARK MODE vs LIGHT MODE DECISION
+─────────────────────────────────────────────────────────────────────────────
+
+DARK MODE (RECOMMENDED for 24/7 monitoring)
+├─ Reduces eye strain for extended sessions
+├─ Improves focus (lower background luminance)
+├─ Better contrast for small text (12-14px)
+├─ Professional monitoring tools default (Datadog, InfluxDB)
+├─ Background: #121212 (NOT #000000 to avoid halation)
+├─ Text: #E8E8E8 (NOT #FFFFFF to prevent harsh contrast)
+└─ Contrast ratio: 13.4:1 (exceeds WCAG AAA ✓)
+
+LIGHT MODE (Alternative option)
+├─ Office environments with bright lighting
+├─ Executive summaries
+├─ Print-friendly support
+├─ Provide as toggle, store in localStorage
+└─ Contrast ratio: 17.9:1 (exceeds WCAG AAA ✓)
+
+================================================================================
+MATERIAL-UI IMPLEMENTATION (Key Patterns)
+─────────────────────────────────────────────────────────────────────────────
+
+Theme Configuration:
+  palette.mode = 'dark'
+  palette.background.default = '#0A0A0A'
+  palette.background.paper = '#121212'
+  components.MuiCard.borderRadius = 0
+  components.MuiButton.borderRadius = 0
+
+Spacing:
+  MUI spacing={1} = 8px, spacing={2} = 16px, spacing={3} = 24px, etc.
+  sx={{ p: 3 }} = 24px padding (8px grid)
+
+Grid Layout:
+  <Grid container spacing={2}> {/* 16px gap */}
+    <Grid item xs={12} sm={6} md={4}> {/* 100% → 50% → 33% */}
+
+Typography:
+  variant="h1" = 32px / 700
+  variant="h4" = 28px / 700 (metric value)
+  variant="body1" = 14px / 400
+
+Color Helper:
+  function getAQIColor(value) {
+    if (value <= 50) return '#00E400';
+    if (value <= 100) return '#FFFF00';
+    // ... etc
+  }
+
+See: /docs/mui-implementation.md for complete code examples
+
+================================================================================
+DESIGN TOKENS EXPORT (design-tokens.json)
+─────────────────────────────────────────────────────────────────────────────
+
+JSON structure includes:
+├─ colors (aqi, lightMode, darkMode, semantic)
+├─ typography (fontFamily, sizes, weights, lineHeights)
+├─ spacing (xs, sm, md, lg, xl)
+├─ components (card, button, badge)
+├─ grid (unit, columns, margins, gaps)
+└─ breakpoints (mobile, tablet, desktop, wide)
+
+Use in:
+├─ Figma: Copy → Apply as design tokens
+├─ CSS: :root { --color-aqi-good: #00E400; }
+└─ Material-UI: createTheme({ palette: {...} })
+
+================================================================================
+TESTING CHECKLIST
+─────────────────────────────────────────────────────────────────────────────
+
+VISUAL CONSISTENCY
+☐ All card widths align to grid
+☐ All spacing uses 8px multiples
+☐ No gradients (brutal/rectangular aesthetic)
+☐ Borders consistent (1px solid)
+☐ Border-radius: 0 on all cards/buttons
+
+ACCESSIBILITY
+☐ Contrast ratio: 4.5:1 (body), 3:1 (large) minimum
+☐ Text on AQI colors readable (use dark text on light AQI)
+☐ Color not only indicator (add icons/text)
+☐ Dark mode: 13.4:1 contrast ✓
+☐ Light mode: 17.9:1 contrast ✓
+
+RESPONSIVE
+☐ Desktop (1024px): 3-4 col layout
+☐ Tablet (768px): 2-col layout
+☐ Mobile (480px): 1-2 col stacked
+☐ Font sizes readable at all breakpoints
+☐ Spacing scales appropriately
+
+PERFORMANCE
+☐ Dark mode toggle stores in localStorage
+☐ Cards lazy-load with Suspense fallback
+☐ Components memoized to prevent re-renders
+☐ Google Fonts preloaded (Roboto, Open Sans)
+☐ No unused CSS/images
+
+================================================================================
+UNRESOLVED QUESTIONS (Ask stakeholders)
+─────────────────────────────────────────────────────────────────────────────
+
+1. Mobile priority? (Current spec is desktop-first)
+2. Animation on metric updates? (Recommend: instant-render)
+3. Border color change on alert? (Recommend: border + badge only)
+4. Timezone display? (Critical before backend)
+5. Print support needed? (Recommend: CSS @media print)
+6. WCAG compliance level? (Recommend: minimum AA)
+
+================================================================================
+REFERENCES & INSPIRATION
+─────────────────────────────────────────────────────────────────────────────
+
+Design Systems:
+  • Material Design 3 (Google)
+  • Carbon Design System (IBM)
+  • Pajamas (GitLab)
+
+Real-World Examples:
+  • Datadog Dashboards (dark, rectangular, color-coded)
+  • InfluxDB UI (clean grids, minimal borders)
+  • ThingsBoard AQ Template (card-based, real-time)
+
+Standards:
+  • AQI Color Standards (aqicn.org, EPA)
+  • 8pt Grid System (spec.fm)
+  • Roboto Typography (fonts.google.com)
+  • WCAG 2.1 Accessibility (w3.org)
+
+================================================================================
+DOCUMENT LOCATIONS
+─────────────────────────────────────────────────────────────────────────────
+
+Main Design Guide:        /docs/dashboard-design-guide.md (366 lines)
+Design Tokens (JSON):     /docs/design-tokens.json (130 lines)
+Material-UI Code:         /docs/mui-implementation.md (507 lines)
+Research Summary:         /docs/DESIGN_RESEARCH_SUMMARY.md (305 lines)
+Quick Reference:          /docs/DESIGN_QUICK_REFERENCE.txt (this file)
+
+================================================================================
+Created: February 16, 2026
+Status: Research Complete - Ready for Implementation
+Focus: Rectangular Brutalism + Air Quality Monitoring Best Practices
+Audience: Building Managers, Environmental Monitoring Professionals
+================================================================================
